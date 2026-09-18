@@ -183,8 +183,8 @@
     <div class="toolbar"><h2>Enquiry Leads</h2></div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Destination</th><th>Received</th><th>Status</th><th></th></tr></thead>
-        <tbody id="leads-tbody"><tr><td colspan="7" class="loading-row">Loading…</td></tr></tbody>
+        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Destination</th><th>Source</th><th>Received</th><th>Status</th><th></th></tr></thead>
+        <tbody id="leads-tbody"><tr><td colspan="8" class="loading-row">Loading…</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -853,11 +853,12 @@ function initLeads() {
     const leads = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     const unread = leads.filter(l => !l.read).length;
     badge.textContent = unread; badge.style.display = unread ? 'inline-block' : 'none';
-    if (!leads.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty-row">No leads yet.</td></tr>'; return; }
+    if (!leads.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty-row">No leads yet.</td></tr>'; return; }
     tbody.innerHTML = leads.map(l => `
       <tr class="${l.read?'':'unread'}" >
         <td><strong>${esc(l.name)}</strong></td>
         <td>${esc(l.email)}</td><td>${esc(l.phone)}</td><td>${esc(l.destination)}</td>
+        <td>${esc(l.lead_source || '—')}</td>
         <td style="white-space:nowrap;">${fmt(l.submitted_at)}</td>
         <td>${l.read?'<span class="badge badge-green">Read</span>':'<span class="badge badge-blue">New</span>'}</td>
         <td><button class="btn btn-outline btn-sm view-lead" data-id="${esc(l.id)}">View</button></td>
@@ -874,6 +875,7 @@ function openLeadModal(id, leads) {
     <div class="detail-row"><span class="detail-label">Email</span><span class="detail-value"><a href="mailto:${esc(l.email)}">${esc(l.email)}</a></span></div>
     <div class="detail-row"><span class="detail-label">Phone</span><span class="detail-value"><a href="tel:${esc(l.phone)}">${esc(l.phone)}</a></span></div>
     <div class="detail-row"><span class="detail-label">Destination</span><span class="detail-value">${esc(l.destination)}</span></div>
+    <div class="detail-row"><span class="detail-label">Source</span><span class="detail-value">${esc(l.lead_source || '—')}${l.landing_page ? ' · ' + esc(l.landing_page) : ''}</span></div>
     <div class="detail-row"><span class="detail-label">Received</span><span class="detail-value">${fmt(l.submitted_at)}</span></div>
     <div class="detail-row"><span class="detail-label">Message</span></div>
     <div class="detail-message">${esc(l.message)}</div>`;

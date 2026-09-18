@@ -194,6 +194,10 @@ export function renderPage(page, countries) {
   <link rel="icon" type="image/svg+xml" href="${SITE.logo}" />
   <link rel="shortcut icon" href="${SITE.logo}" />
   <link rel="apple-touch-icon" href="${SITE.logo}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Sora:wght@300;400;500;600;700&display=swap" />
   <link rel="stylesheet" href="/styles.css" />
 ${organizationSchema()}${breadcrumbSchema(page.breadcrumbs)}${page.schema || ''}</head>
 <body>

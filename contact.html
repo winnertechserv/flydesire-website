@@ -8,6 +8,10 @@
   <link rel="icon" type="image/svg+xml" href="/assets/fly-desire-logo-v3.svg" />
   <link rel="shortcut icon" href="/assets/fly-desire-logo-v3.svg" />
   <link rel="apple-touch-icon" href="/assets/fly-desire-logo-v3.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Sora:wght@300;400;500;600;700&display=swap" />
   <link rel="stylesheet" href="./styles.css" />
   <script src="https://www.google.com/recaptcha/api.js?render=6LfV7eksAAAAAI-ActnEAQ-s4HL-qGQPIFrN-b2f" async defer></script>
 </head>
@@ -228,11 +232,13 @@
 
   <script type="module">
     import { db, RECAPTCHA_SITE_KEY } from '/firebase-config.js';
+    import { captureSource } from '/lead-source.js';
     import { collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.7.1/firebase-firestore.js';
 
     const form = document.getElementById('contact-form');
     const success = document.getElementById('form-success');
     const submitBtn = form.querySelector('[type="submit"]');
+    const attribution = captureSource();
 
     const showError = (name, message) => {
       const target = document.querySelector(`[data-error-for="${name}"]`);
@@ -294,6 +300,7 @@
           phone,
           destination,
           message,
+          ...attribution,
           ...(recaptcha_token ? { recaptcha_token } : {}),
           submitted_at: serverTimestamp(),
           read: false

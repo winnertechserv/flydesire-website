@@ -49,6 +49,8 @@ service cloud.firestore {
       allow create: if
         request.resource.data.keys().hasOnly([
           'name', 'email', 'phone', 'destination', 'message',
+          'lead_source', 'landing_page', 'referrer',
+          'utm_source', 'utm_medium', 'utm_campaign',
           'recaptcha_token', 'submitted_at', 'read'
         ]) &&
         request.resource.data.keys().hasAll([
