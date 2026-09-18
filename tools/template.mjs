@@ -19,7 +19,7 @@ export const esc = (s) => String(s ?? '')
 
 const wa = (text) => `https://wa.me/${SITE.phone}?text=${encodeURIComponent(text)}`;
 
-function nav(active, countries) {
+export function nav(active, countries) {
   const link = (href, label, key) =>
     `<a class="nav-link${active === key ? ' active' : ''}" href="${href}">${label}</a>`;
   const destinations = countries
@@ -48,7 +48,7 @@ function nav(active, countries) {
         </nav>`;
 }
 
-function footer() {
+export function footer() {
   return `    <footer class="site-footer">
       <div class="container footer-grid">
         <div>
@@ -102,6 +102,13 @@ function footer() {
 }
 
 /** The CTA pair that closes every country and course page (§7, §10). */
+export function headerActions() {
+  return `        <div class="header-actions">
+          <a class="header-phone" href="tel:+${SITE.phone}">${SITE.phoneDisplay}</a>
+          <a class="btn btn-secondary" href="/check-my-profile/">Check My Profile</a>
+        </div>`;
+}
+
 export function ctaStrip(subject) {
   return `        <div class="country-cta-strip">
           <h3>Not sure if your profile fits ${esc(subject)}?</h3>
@@ -196,10 +203,7 @@ ${organizationSchema()}${breadcrumbSchema(page.breadcrumbs)}${page.schema || ''}
           <img class="brand-logo" src="${SITE.logo}" alt="Fly Desire logo" />
         </a>
 ${nav(page.active, countries)}
-        <div class="header-actions">
-          <a class="header-phone" href="tel:+${SITE.phone}">${SITE.phoneDisplay}</a>
-          <a class="btn btn-secondary" href="/check-my-profile/">Check My Profile</a>
-        </div>
+${headerActions()}
         <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="main-nav">
           <span></span><span></span><span></span>
         </button>
@@ -240,7 +244,7 @@ ${footer()}
       nav.classList.toggle('nav-open');
     });
   </script>
-  <script type="module" src="/shared.js"></script>
+${page.extraScripts || ''}  <script type="module" src="/shared.js"></script>
 </body>
 </html>
 `;

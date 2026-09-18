@@ -19,6 +19,7 @@ import c2 from './content/countries-2.mjs';
 import c3 from './content/countries-3.mjs';
 import c4 from './content/countries-4.mjs';
 import { CATEGORIES, COURSES } from './content/courses.mjs';
+import { HOW_IT_WORKS, UPDATES, LEGAL } from './content/pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LAST_REVIEWED = '18 September 2026';
@@ -31,8 +32,14 @@ const list = (arr) => `            <ul class="content-list">\n` +
   arr.map(i => `              <li>${esc(i)}</li>`).join('\n') + `\n            </ul>`;
 const section = (heading, inner) => `            <h2>${esc(heading)}</h2>\n${inner}`;
 
-function reviewNote() {
-  return `            <p class="review-note">Last reviewed: ${LAST_REVIEWED}. Immigration rules, tuition fees and work rights change regularly. Everything on this page is general information, subject to current rules and individual eligibility — always confirm details with the official sources linked above before acting on them.</p>`;
+function reviewNote(kind = 'country') {
+  const body = {
+    country: `Immigration rules, tuition fees and work rights change regularly. Everything on this page is general information, subject to current rules and individual eligibility — always confirm details with the official sources linked above before acting on them.`,
+    course: `Course requirements and fees are set by individual universities and change between intakes. Everything on this page is general information, subject to current rules and individual eligibility — confirm details with the university before acting on them.`,
+    page: `We review this page periodically. If you spot something out of date, tell us at admissions@flydesire.com and we will correct it.`
+  }[kind];
+  const label = kind === 'page' ? 'Last updated' : 'Last reviewed';
+  return `            <p class="review-note">${label}: ${LAST_REVIEWED}. ${body}</p>`;
 }
 
 function officialLinks(links) {
@@ -114,7 +121,7 @@ function coursePage(course) {
     section('General Entry Requirements', list(course.requirements)),
     section('Indicative Costs', list(course.costs)),
     faqSection(course.faqs),
-    reviewNote(),
+    reviewNote('course'),
     ctaStrip(`studying ${course.name} abroad`),
     `            <h2>Explore Next</h2>\n            <div class="link-grid">
               <a href="/courses/">All course categories</a>
@@ -167,7 +174,7 @@ function coursesHub() {
   const body = [
     `            <p>Choosing the subject before the country is usually the better order: entry requirements, costs and job prospects all follow from the course. Linked courses below have a detailed page; the rest are covered by our counsellors during your profile assessment.</p>`,
     cards,
-    reviewNote(),
+    reviewNote('course'),
     ctaStrip('choosing the right course')
   ].join('\n\n');
 
@@ -180,6 +187,43 @@ function coursesHub() {
     hero,
     body
   }, COUNTRIES);
+}
+
+/** Simple hero + prose page (how it works, legal pages, updates). */
+function simplePage(page, bodyExtra = '', schema = '', extraScripts = '') {
+  const hero = `      <section class="page-hero hero-gradient">
+        <div class="container">
+          <span class="section-tag">${esc(page.heroTag)}</span>
+          <h1>${esc(page.heroTitle)}</h1>
+          <p>${esc(page.heroText)}</p>
+        </div>
+      </section>`;
+
+  const body = [
+    ...(page.sections || []).map(sec =>
+      section(sec.h, paras(sec.p) + (sec.l?.length ? '\n' + list(sec.l) : ''))),
+    page.faqs ? faqSection(page.faqs) : '',
+    bodyExtra,
+    reviewNote('page'),
+    ctaStrip(page.ctaSubject || 'your study abroad plan')
+  ].filter(Boolean).join('\n\n');
+
+  return renderPage({
+    title: page.title,
+    description: page.description,
+    canonical: '/' + page.file,
+    active: page.active || '',
+    breadcrumbs: page.breadcrumbs,
+    schema: schema || (page.faqs ? faqSchema(page.faqs) : ''),
+    extraScripts,
+    hero,
+    body
+  }, COUNTRIES);
+}
+
+async function writeFileAt(file, html) {
+  await writeFile(join(ROOT, file), html);
+  console.log('wrote', file);
 }
 
 async function write(path, html) {
@@ -200,6 +244,53 @@ for (const course of COURSES) {
   await write(course.url, coursePage(course));
   written.push(course.url);
 }
+
+await writeFileAt(HOW_IT_WORKS.file, simplePage({ ...HOW_IT_WORKS, ctaSubject: 'your study abroad plan' }));
+
+for (const page of LEGAL) {
+  await writeFileAt(page.file, simplePage({ ...page, ctaSubject: 'studying abroad' }));
+}
+
+// Updates are edited in the admin panel, so this page is a shell the client fills.
+const updatesScript = `  <script type="module">
+    import { db, esc } from '/firebase-config.js';
+    import { collection, getDocs } from 'https://www.gstatic.com/firebasejs/11.7.1/firebase-firestore.js';
+
+    const today = new Date().toISOString().split('T')[0];
+    const isVisible = (i) => i.enabled
+      && (!i.start_date || today >= i.start_date)
+      && (!i.end_date || today <= i.end_date);
+
+    async function loadUpdates() {
+      const el = document.getElementById('updates-list');
+      try {
+        const snap = await getDocs(collection(db, 'updates'));
+        const items = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER))
+          .filter(isVisible);
+        if (!items.length) {
+          el.innerHTML = '<p class="muted">No updates published yet. Check back soon, or ask us directly — we answer questions about rule changes every day.</p>';
+          return;
+        }
+        el.innerHTML = items.map(u => \`
+          <article class="update-card">
+            \${u.date ? \`<time datetime="\${esc(u.date)}">\${esc(u.date)}</time>\` : ''}
+            <h3>\${esc(u.title)}</h3>
+            <p>\${esc(u.summary || '')}</p>
+            \${u.link ? \`<a href="\${esc(u.link)}" target="_blank" rel="noopener noreferrer">Read more</a>\` : ''}
+          </article>\`).join('');
+      } catch (_) {
+        el.innerHTML = '<p class="muted">Updates could not be loaded right now.</p>';
+      }
+    }
+    loadUpdates();
+  </script>
+`;
+await writeFileAt(UPDATES.file, simplePage(
+  { ...UPDATES, sections: [], ctaSubject: 'a rule change that affects you' },
+  '            <div class="updates-list" id="updates-list"><p class="muted">Loading updates…</p></div>',
+  '', updatesScript));
 
 // Sitemap covers the generated pages plus the hand-written ones.
 const STATIC_PAGES = [

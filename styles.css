@@ -1553,3 +1553,122 @@ main {
 @media (max-width: 640px) {
   .cta-row .btn { width: 100%; }
 }
+
+/* ── Homepage: trust strip, profile banner, steps, updates ── */
+.trust-strip {
+  background: var(--navy);
+  color: var(--white);
+  padding: 22px 0;
+}
+.trust-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+.trust-item { display: flex; flex-direction: column; gap: 4px; }
+.trust-item strong { color: var(--gold-bright); font-size: 0.95rem; }
+.trust-item span { color: rgba(255, 255, 255, .72); font-size: 0.82rem; line-height: 1.5; }
+
+.profile-banner {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 32px;
+  align-items: center;
+  background: var(--white);
+  border: 1px solid rgba(13, 34, 53, 0.08);
+  border-radius: var(--radius-lg);
+  padding: 36px;
+  box-shadow: 0 12px 32px rgba(13, 34, 53, 0.06);
+}
+.profile-banner h2 { margin-bottom: 12px; }
+.profile-banner p { color: var(--text-muted); margin-bottom: 14px; line-height: 1.75; }
+.profile-note {
+  font-size: 0.82rem !important;
+  border-left: 3px solid var(--gold);
+  padding-left: 12px;
+}
+.profile-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.profile-checklist li {
+  position: relative;
+  padding-left: 26px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.profile-checklist li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.card-link {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--navy);
+  text-decoration: none;
+  border-bottom: 1px solid var(--gold);
+}
+.card-link:hover { color: var(--gold); }
+
+.destination h3 a { color: inherit; text-decoration: none; }
+.destination h3 a:hover { color: var(--gold); }
+
+.steps-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 20px;
+}
+.step-card {
+  background: var(--white);
+  border: 1px solid rgba(13, 34, 53, 0.08);
+  border-radius: var(--radius-md);
+  padding: 24px 20px;
+}
+.step-num {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.step-card h3 { font-size: 1.05rem; margin-bottom: 8px; color: var(--navy); }
+.step-card p { color: var(--text-muted); font-size: 0.88rem; line-height: 1.65; }
+
+.updates-list { display: grid; gap: 16px; }
+.update-card {
+  background: var(--white);
+  border: 1px solid rgba(13, 34, 53, 0.08);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+}
+.update-card time { font-size: 0.78rem; color: var(--text-muted); }
+.update-card h3 { font-size: 1.05rem; margin: 6px 0 8px; color: var(--navy); }
+.update-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.65; margin-bottom: 8px; }
+.update-card a { color: var(--gold); font-size: 0.85rem; font-weight: 600; }
+
+@media (max-width: 900px) {
+  .trust-row { grid-template-columns: repeat(2, 1fr); }
+  .profile-banner { grid-template-columns: 1fr; padding: 24px 20px; }
+}
+@media (max-width: 560px) {
+  .trust-row { grid-template-columns: 1fr; }
+}
