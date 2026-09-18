@@ -58,6 +58,45 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
+    // Profile assessments (§5). Same contract as leads: the public may create one in
+    // exactly this shape and nothing else. The staff/CRM fields must start empty so a
+    // submitter cannot assign a counsellor or fake a visa outcome.
+    match /profiles/{doc} {
+      allow create: if
+        request.resource.data.keys().hasOnly([
+          'full_name', 'mobile', 'email', 'city',
+          'highest_qualification', 'course_stream', 'percentage', 'passing_year',
+          'study_gap', 'backlogs', 'english_test', 'english_score',
+          'preferred_course', 'preferred_country', 'preferred_intake',
+          'work_experience', 'budget', 'sponsor', 'career_goal', 'additional_info',
+          'lead_source', 'landing_page', 'referrer',
+          'utm_source', 'utm_medium', 'utm_campaign',
+          'counsellor', 'lead_status', 'application_status', 'offer_status',
+          'deposit_status', 'visa_status', 'final_outcome',
+          'submitted_at', 'read'
+        ]) &&
+        request.resource.data.keys().hasAll([
+          'full_name', 'mobile', 'email', 'city', 'highest_qualification',
+          'preferred_country', 'submitted_at', 'read', 'lead_status'
+        ]) &&
+        isStr(request.resource.data.full_name, 200) &&
+        isStr(request.resource.data.mobile, 30) &&
+        isStr(request.resource.data.email, 200) &&
+        isStr(request.resource.data.city, 100) &&
+        isStr(request.resource.data.highest_qualification, 100) &&
+        isStr(request.resource.data.preferred_country, 100) &&
+        request.resource.data.submitted_at == request.time &&
+        request.resource.data.read == false &&
+        request.resource.data.lead_status == 'new' &&
+        request.resource.data.get('counsellor', '') == '' &&
+        request.resource.data.get('application_status', '') == '' &&
+        request.resource.data.get('offer_status', '') == '' &&
+        request.resource.data.get('deposit_status', '') == '' &&
+        request.resource.data.get('visa_status', '') == '' &&
+        request.resource.data.get('final_outcome', '') == '';
+      allow read, update, delete: if isAdmin();
+    }
+
     // Only admins can read (hides admin email list from non-admins);
     // rule-time get() in isAdmin() bypasses this restriction safely
     match /admin_config/{doc} {

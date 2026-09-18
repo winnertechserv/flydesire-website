@@ -169,6 +169,7 @@
 
   <nav class="tab-bar">
     <button class="tab-btn active" data-tab="leads">Leads <span class="tab-badge" id="unread-badge" style="display:none;"></span></button>
+    <button class="tab-btn" data-tab="profiles">Profiles <span class="tab-badge" id="profiles-badge" style="display:none;"></span></button>
     <button class="tab-btn" data-tab="testimonials">Testimonials</button>
     <button class="tab-btn" data-tab="videos">YouTube Videos</button>
     <button class="tab-btn" data-tab="stories">Success Stories</button>
@@ -183,6 +184,20 @@
       <table>
         <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Destination</th><th>Received</th><th>Status</th><th></th></tr></thead>
         <tbody id="leads-tbody"><tr><td colspan="7" class="loading-row">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PROFILES -->
+  <div class="tab-content" id="tab-profiles">
+    <div class="toolbar">
+      <h2>Profile Assessments</h2>
+      <button class="btn btn-outline btn-sm" id="export-profiles-btn">Export CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Mobile</th><th>Preferred Country</th><th>Qualification</th><th>Source</th><th>Received</th><th>Status</th><th></th></tr></thead>
+        <tbody id="profiles-tbody"><tr><td colspan="8" class="loading-row">Loading…</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -519,6 +534,19 @@
   </div>
 </div>
 
+<!-- Profile Modal -->
+<div class="modal-overlay" id="profile-modal-overlay">
+  <div class="modal" style="max-width:720px;">
+    <div class="modal-header"><h3>Profile Assessment</h3><button class="modal-close" id="profile-modal-close">&#x2715;</button></div>
+    <div class="modal-body" id="profile-modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="profile-close-btn">Close</button>
+      <button class="btn btn-outline" id="profile-read-btn">Mark as Read</button>
+      <button class="btn btn-primary" id="profile-save-btn">Save Status</button>
+    </div>
+  </div>
+</div>
+
 <!-- Date Range Modal -->
 <div class="modal-overlay" id="date-modal-overlay">
   <div class="modal">
@@ -597,7 +625,7 @@ document.getElementById('denied-signout-btn').onclick = () => signOut(auth);
 
 let unsubLeads = null;
 onAuthStateChanged(auth, async (user) => {
-  if (!user) { showScreen('login'); if (unsubLeads) { unsubLeads(); unsubLeads = null; } return; }
+  if (!user) { showScreen('login'); if (unsubLeads) { unsubLeads(); unsubLeads = null; } if (unsubProfiles) { unsubProfiles(); unsubProfiles = null; } return; }
   try {
     const cfg = await getDoc(doc(db, 'admin_config', 'settings'));
     const allowed = cfg.exists() ? (cfg.data().allowed_admins || []) : [];
@@ -609,7 +637,7 @@ onAuthStateChanged(auth, async (user) => {
   document.getElementById('user-email').textContent = user.email;
   showScreen('admin');
   initFilePickers();
-  initLeads(); loadTestimonials(); loadVideos(); loadStories(); loadCountries(); loadSettings();
+  initLeads(); initProfiles(); loadTestimonials(); loadVideos(); loadStories(); loadCountries(); loadSettings();
 });
 
 // ── Tabs ──
@@ -837,6 +865,135 @@ document.getElementById('lead-read-btn').onclick = async () => {
   if (!currentLeadId) return;
   await updateDoc(doc(db, 'leads', currentLeadId), { read: !currentLeadRead });
   document.getElementById('lead-modal-overlay').classList.remove('open');
+};
+
+// ══════════ PROFILE ASSESSMENTS ══════════
+// Student-entered fields, in the order they are asked and exported.
+const PROFILE_FIELDS = [
+  ['full_name','Full Name'], ['mobile','Mobile'], ['email','Email'], ['city','City'],
+  ['highest_qualification','Highest Qualification'], ['course_stream','Course / Stream'],
+  ['percentage','Percentage / CGPA'], ['passing_year','Passing Year'],
+  ['study_gap','Study Gap'], ['backlogs','Backlogs'],
+  ['english_test','English Test'], ['english_score','English Score'],
+  ['preferred_course','Preferred Course'], ['preferred_country','Preferred Country'],
+  ['preferred_intake','Preferred Intake'], ['work_experience','Work Experience'],
+  ['budget','Budget'], ['sponsor','Sponsor'], ['career_goal','Career Goal'],
+  ['additional_info','Additional Information'],
+  ['lead_source','Lead Source'], ['landing_page','Landing Page'],
+  ['utm_source','UTM Source'], ['utm_medium','UTM Medium'], ['utm_campaign','UTM Campaign']
+];
+
+// Pipeline fields staff maintain; kept as plain strings so a CRM import stays trivial.
+const PIPELINE_FIELDS = [
+  ['lead_status','Lead Status', ['new','contacted','qualified','not interested','lost']],
+  ['application_status','Application Status', ['','not started','documents pending','applied','admitted','rejected']],
+  ['offer_status','Offer Status', ['','awaiting','conditional offer','unconditional offer','declined']],
+  ['deposit_status','Deposit Status', ['','not paid','partially paid','paid']],
+  ['visa_status','Visa Status', ['','not applied','applied','approved','refused']],
+  ['final_outcome','Final Outcome', ['','enrolled','deferred','withdrawn']]
+];
+
+let unsubProfiles = null, currentProfiles = [], currentProfileId = null, currentProfileRead = false;
+
+function initProfiles() {
+  if (unsubProfiles) { unsubProfiles(); unsubProfiles = null; }
+  const tbody = document.getElementById('profiles-tbody');
+  const badge = document.getElementById('profiles-badge');
+  const q = query(collection(db, 'profiles'), orderBy('submitted_at', 'desc'));
+  unsubProfiles = onSnapshot(q, snap => {
+    currentProfiles = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const unread = currentProfiles.filter(p => !p.read).length;
+    badge.textContent = unread; badge.style.display = unread ? 'inline-block' : 'none';
+    if (!currentProfiles.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty-row">No profile assessments yet.</td></tr>'; return; }
+    tbody.innerHTML = currentProfiles.map(p => `
+      <tr class="${p.read?'':'unread'}">
+        <td><strong>${esc(p.full_name)}</strong></td>
+        <td>${esc(p.mobile)}</td>
+        <td>${esc(p.preferred_country)}</td>
+        <td>${esc(p.highest_qualification)}</td>
+        <td>${esc(p.lead_source || '—')}</td>
+        <td style="white-space:nowrap;">${fmt(p.submitted_at)}</td>
+        <td><span class="badge ${p.lead_status === 'new' ? 'badge-blue' : 'badge-green'}">${esc(p.lead_status || 'new')}</span></td>
+        <td><button class="btn btn-outline btn-sm view-profile" data-id="${esc(p.id)}">View</button></td>
+      </tr>`).join('');
+    tbody.querySelectorAll('.view-profile').forEach(b => b.onclick = () => openProfileModal(b.dataset.id));
+  }, () => {
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-row">Could not load profiles.</td></tr>';
+  });
+}
+
+function openProfileModal(id) {
+  const p = currentProfiles.find(x => x.id === id); if (!p) return;
+  currentProfileId = id; currentProfileRead = !!p.read;
+  document.getElementById('profile-read-btn').textContent = p.read ? 'Mark as Unread' : 'Mark as Read';
+  const rows = PROFILE_FIELDS
+    .filter(([k]) => p[k])
+    .map(([k, label]) => `<div class="detail-row"><span class="detail-label">${label}</span><span class="detail-value">${esc(p[k])}</span></div>`)
+    .join('');
+  const pipeline = PIPELINE_FIELDS.map(([k, label, opts]) => `
+    <div class="field" style="min-width:200px;flex:1;">
+      <label>${label}</label>
+      <select class="pipeline-input" data-key="${k}">
+        ${opts.map(o => `<option value="${esc(o)}" ${(p[k] || '') === o ? 'selected' : ''}>${esc(o || '—')}</option>`).join('')}
+      </select>
+    </div>`).join('');
+  document.getElementById('profile-modal-body').innerHTML = `
+    <div class="detail-row"><span class="detail-label">Received</span><span class="detail-value">${fmt(p.submitted_at)}</span></div>
+    ${rows}
+    <h4 style="margin:18px 0 10px;font-size:0.95rem;">Pipeline</h4>
+    <div class="settings-row">
+      <div class="field" style="min-width:200px;flex:1;">
+        <label>Counsellor</label>
+        <input class="pipeline-input" data-key="counsellor" value="${esc(p.counsellor || '')}" placeholder="Assigned counsellor" />
+      </div>
+      ${pipeline}
+    </div>`;
+  document.getElementById('profile-modal-overlay').classList.add('open');
+}
+
+const closeProfileModal = () => document.getElementById('profile-modal-overlay').classList.remove('open');
+document.getElementById('profile-modal-close').onclick = closeProfileModal;
+document.getElementById('profile-close-btn').onclick = closeProfileModal;
+document.getElementById('profile-modal-overlay').onclick = e => { if (e.target === e.currentTarget) closeProfileModal(); };
+
+document.getElementById('profile-read-btn').onclick = async () => {
+  if (!currentProfileId) return;
+  try {
+    await updateDoc(doc(db, 'profiles', currentProfileId), { read: !currentProfileRead });
+    closeProfileModal();
+  } catch (e) { alert('Could not update: ' + e.message); }
+};
+
+document.getElementById('profile-save-btn').onclick = async () => {
+  if (!currentProfileId) return;
+  const btn = document.getElementById('profile-save-btn');
+  const updates = {};
+  document.querySelectorAll('#profile-modal-body .pipeline-input').forEach(el => {
+    updates[el.dataset.key] = el.value.trim();
+  });
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    await updateDoc(doc(db, 'profiles', currentProfileId), { ...updates, read: true });
+    closeProfileModal();
+  } catch (e) { alert('Could not save: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Save Status'; }
+};
+
+// CSV is the hand-off to whatever CRM is chosen later (§12).
+document.getElementById('export-profiles-btn').onclick = () => {
+  if (!currentProfiles.length) { alert('There are no profiles to export yet.'); return; }
+  const columns = [['submitted_at', 'Received'], ...PROFILE_FIELDS,
+    ...PIPELINE_FIELDS.map(([k, label]) => [k, label]), ['counsellor', 'Counsellor']];
+  const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = currentProfiles.map(p => columns.map(([k]) =>
+    cell(k === 'submitted_at' ? fmt(p[k]) : p[k])).join(','));
+  const csv = columns.map(([, label]) => cell(label)).join(',') + '\n' + rows.join('\n');
+  const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `fly-desire-profiles-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
 };
 
 // ══════════ TESTIMONIALS ══════════

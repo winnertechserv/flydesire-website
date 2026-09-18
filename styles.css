@@ -1350,3 +1350,96 @@ main {
   margin-bottom: 8px;
   font-size: 0.9rem;
 }
+
+/* ── Profile assessment wizard ── */
+.wizard {
+  background: var(--white);
+  border: 1px solid rgba(13, 34, 53, 0.08);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  box-shadow: 0 12px 32px rgba(13, 34, 53, 0.06);
+}
+.wizard-steps {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+}
+.wizard-step {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.wizard-step span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid rgba(13, 34, 53, 0.18);
+  font-size: 0.78rem;
+}
+.wizard-step.is-current { color: var(--navy); }
+.wizard-step.is-current span {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--navy);
+  font-weight: 700;
+}
+.wizard-step.is-done span {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--white);
+}
+.wizard-progress {
+  height: 4px;
+  background: rgba(13, 34, 53, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 26px;
+}
+.wizard-progress-bar {
+  height: 100%;
+  width: 25%;
+  background: var(--gold);
+  border-radius: 999px;
+  transition: width .25s ease;
+}
+.wizard-panel {
+  display: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;   /* fieldset defaults break flex/grid children */
+}
+.wizard-panel.is-active { display: block; }
+.wizard-legend {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.4rem;
+  color: var(--navy);
+  padding: 0;
+  margin-bottom: 18px;
+}
+.wizard-nav {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 26px;
+}
+.wizard-nav .btn-lg { flex: 1; }
+
+@media (max-width: 640px) {
+  .wizard { padding: 20px 16px; }
+  .wizard-step { font-size: 0; gap: 0; justify-content: center; }
+  .wizard-step span { font-size: 0.78rem; }
+  .wizard-nav { flex-direction: column-reverse; }
+  .wizard-nav .btn, .wizard-nav .btn-lg { width: 100%; }
+}
