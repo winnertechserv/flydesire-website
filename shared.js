@@ -1,4 +1,5 @@
 import { db, esc } from '/firebase-config.js';
+import '/analytics.js';
 import { collection, getDocs, doc, getDoc } from 'https://www.gstatic.com/firebasejs/11.7.1/firebase-firestore.js';
 
 const today = new Date().toISOString().split('T')[0];

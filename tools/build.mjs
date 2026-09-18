@@ -205,7 +205,7 @@ function simplePage(page, bodyExtra = '', schema = '', extraScripts = '') {
     page.faqs ? faqSection(page.faqs) : '',
     bodyExtra,
     reviewNote('page'),
-    ctaStrip(page.ctaSubject || 'your study abroad plan')
+    ctaStrip(page.ctaSubject || 'studying abroad', page.ctaHeading)
   ].filter(Boolean).join('\n\n');
 
   return renderPage({
@@ -245,10 +245,12 @@ for (const course of COURSES) {
   written.push(course.url);
 }
 
-await writeFileAt(HOW_IT_WORKS.file, simplePage({ ...HOW_IT_WORKS, ctaSubject: 'your study abroad plan' }));
+await writeFileAt(HOW_IT_WORKS.file, simplePage({ ...HOW_IT_WORKS,
+  ctaSubject: 'studying abroad', ctaHeading: 'Ready to start with step one?' }));
 
 for (const page of LEGAL) {
-  await writeFileAt(page.file, simplePage({ ...page, ctaSubject: 'studying abroad' }));
+  await writeFileAt(page.file, simplePage({ ...page,
+    ctaSubject: 'studying abroad', ctaHeading: 'Have a question about studying abroad?' }));
 }
 
 // Updates are edited in the admin panel, so this page is a shell the client fills.
@@ -288,7 +290,8 @@ const updatesScript = `  <script type="module">
   </script>
 `;
 await writeFileAt(UPDATES.file, simplePage(
-  { ...UPDATES, sections: [], ctaSubject: 'a rule change that affects you' },
+  { ...UPDATES, sections: [], ctaSubject: 'how a recent change affects my plans',
+    ctaHeading: 'Wondering how a change affects your plan?' },
   '            <div class="updates-list" id="updates-list"><p class="muted">Loading updates…</p></div>',
   '', updatesScript));
 

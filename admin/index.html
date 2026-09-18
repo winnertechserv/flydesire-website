@@ -173,7 +173,8 @@
     <button class="tab-btn" data-tab="testimonials">Testimonials</button>
     <button class="tab-btn" data-tab="videos">YouTube Videos</button>
     <button class="tab-btn" data-tab="stories">Success Stories</button>
-    <button class="tab-btn" data-tab="countries">Countries</button>
+    <button class="tab-btn" data-tab="countries">Destinations</button>
+    <button class="tab-btn" data-tab="updates">Updates</button>
     <button class="tab-btn" data-tab="settings">Settings</button>
   </nav>
 
@@ -475,6 +476,24 @@
     </div>
   </div>
 
+  <!-- STUDY ABROAD UPDATES -->
+  <div class="tab-content" id="tab-updates">
+    <div class="toolbar"><h2>Study Abroad Updates</h2></div>
+    <div class="add-form">
+      <div class="field"><label>Date</label><input id="u-date" type="date" /></div>
+      <div class="field" style="flex:2;min-width:220px;"><label>Title</label><input id="u-title" placeholder="e.g. UK January intake deadlines announced" /></div>
+      <div class="field" style="flex:2;min-width:220px;"><label>Summary</label><textarea id="u-summary" rows="2" placeholder="One or two sentences students can act on"></textarea></div>
+      <div class="field"><label>Source Link (optional)</label><input id="u-link" type="url" placeholder="https://" /></div>
+      <button class="btn btn-primary" id="add-update-btn">Add Update</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Title</th><th>Visible</th><th>Start</th><th>End</th><th></th></tr></thead>
+        <tbody id="updates-tbody"><tr><td colspan="6" class="loading-row">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
   <!-- SETTINGS -->
   <div class="tab-content" id="tab-settings">
     <div class="toolbar">
@@ -637,7 +656,7 @@ onAuthStateChanged(auth, async (user) => {
   document.getElementById('user-email').textContent = user.email;
   showScreen('admin');
   initFilePickers();
-  initLeads(); initProfiles(); loadTestimonials(); loadVideos(); loadStories(); loadCountries(); loadSettings();
+  initLeads(); initProfiles(); loadTestimonials(); loadVideos(); loadStories(); loadCountries(); loadUpdates(); loadSettings();
 });
 
 // ── Tabs ──
@@ -811,6 +830,7 @@ function refreshAfterDate(col) {
   else if (col === 'youtube_videos') loadVideos();
   else if (col === 'success_stories') loadStories();
   else if (col === 'countries') loadCountries();
+  else if (col === 'updates') loadUpdates();
 }
 
 function dateActionsHtml(id, col, start, end) {
@@ -1211,6 +1231,45 @@ document.getElementById('content-save-btn').onclick = async () => {
     closeContentModal(); await loadCountries();
   } catch(e) { alert('Error: ' + e.message); }
   finally { btn.disabled = false; btn.textContent = 'Save'; }
+};
+
+// ══════════ STUDY ABROAD UPDATES ══════════
+async function loadUpdates() {
+  const tbody = document.getElementById('updates-tbody');
+  const items = await getOrdered('updates');
+  if (!items.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty-row">No updates yet. Add one above.</td></tr>'; return; }
+  tbody.innerHTML = items.map((u, i) => `
+    <tr>
+      <td style="white-space:nowrap;">${fmtD(u.date)}</td>
+      <td><strong>${esc(u.title)}</strong>${u.link ? ` <a href="${esc(u.link)}" target="_blank" rel="noopener" style="color:var(--accent);font-size:12px;">↗</a>` : ''}</td>
+      <td><label class="toggle"><input type="checkbox" class="item-toggle" data-id="${esc(u.id)}" data-col="updates" ${u.enabled?'checked':''}><span class="toggle-slider"></span></label></td>
+      <td>${fmtD(u.start_date)}</td><td>${fmtD(u.end_date)}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${reorderHtml(i, items.length)}
+        ${dateActionsHtml(u.id,'updates',u.start_date,u.end_date)}
+        <button class="btn btn-danger btn-sm del-btn" data-id="${esc(u.id)}" data-col="updates">Del</button>
+      </td>
+    </tr>`).join('');
+  bindToggles(tbody); bindDateBtns(tbody); bindDelBtns(tbody, loadUpdates);
+  bindReorder(tbody, items, 'updates', loadUpdates);
+}
+document.getElementById('add-update-btn').onclick = async () => {
+  const title = document.getElementById('u-title').value.trim();
+  const summary = document.getElementById('u-summary').value.trim();
+  const date = document.getElementById('u-date').value || '';
+  const link = document.getElementById('u-link').value.trim();
+  if (!title) { alert('A title is required.'); return; }
+  const btn = document.getElementById('add-update-btn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    await addDoc(collection(db, 'updates'), {
+      title, summary, date, link, enabled: true,
+      start_date: null, end_date: null, order: await nextOrder('updates')
+    });
+    ['u-title','u-summary','u-link','u-date'].forEach(id => document.getElementById(id).value = '');
+    await loadUpdates();
+  } catch (e) { alert('Error: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Add Update'; }
 };
 
 // ══════════ SETTINGS ══════════

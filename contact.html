@@ -300,6 +300,7 @@
         });
         form.reset();
         success.textContent = 'Thanks! Your request has been received. Our team will contact you within 24 hours.';
+        window.dispatchEvent(new CustomEvent('fd:contact_submit', { detail: { destination } }));
       } catch (err) {
         success.textContent = 'Something went wrong. Please try again or reach us on WhatsApp.';
         success.style.color = '#dc2626';

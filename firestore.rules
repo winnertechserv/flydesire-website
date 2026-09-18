@@ -36,6 +36,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Public read; admin write
+    match /updates/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Anyone may submit an enquiry, but only in exactly this shape: no extra fields,
     // no client-chosen timestamp, and never pre-marked as read. Abuse volume is held
     // down by App Check, which the rules cannot express.

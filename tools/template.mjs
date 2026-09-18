@@ -109,9 +109,10 @@ export function headerActions() {
         </div>`;
 }
 
-export function ctaStrip(subject) {
+/** @param {string} subject  used in the WhatsApp message; `heading` overrides the default title. */
+export function ctaStrip(subject, heading) {
   return `        <div class="country-cta-strip">
-          <h3>Not sure if your profile fits ${esc(subject)}?</h3>
+          <h3>${esc(heading || `Not sure if your profile fits ${subject}?`)}</h3>
           <p>Share your marks, English score and budget. A Fly Desire counsellor will review your profile and come back with realistic options — no guarantees, just honest guidance.</p>
           <div class="cta-row">
             <a class="btn btn-secondary btn-lg" href="/check-my-profile/">Check My Profile – Free</a>
