@@ -22,15 +22,14 @@ async function getOrdered(name) {
     .sort((a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER));
 }
 
-function countryHref(c) {
-  return c.url || `/country.html?slug=${encodeURIComponent(c.slug || '')}`;
-}
-
 async function loadCountries() {
   try {
     const countries = (await getOrdered('countries')).filter(isVisible);
-    // Nothing to show: leave the static markup in place rather than blanking the menu.
-    if (countries.length === 0) return;
+    // The destination pages are static HTML, and the menu is rendered into the page
+    // with them. Firestore only reorders or hides entries, so it may replace the menu
+    // only once every visible country carries the `url` of its page — otherwise a
+    // half-migrated collection would silently shrink the menu on every page.
+    if (countries.length === 0 || !countries.every(c => c.url)) return;
 
     const dropdown = document.getElementById('countries-dropdown');
     if (dropdown) {
@@ -38,7 +37,7 @@ async function loadCountries() {
         const flagHtml = c.flag_url
           ? `<img src="${esc(c.flag_url)}" alt="" style="width:22px;height:15px;object-fit:cover;border-radius:2px;margin-right:6px;vertical-align:middle;" />`
           : (c.flag ? `<span style="margin-right:6px;">${esc(c.flag)}</span>` : '');
-        return `<a class="nav-dropdown-link" href="${esc(countryHref(c))}">${flagHtml}${esc(c.name)}</a>`;
+        return `<a class="nav-dropdown-link" href="${esc(c.url)}">${flagHtml}${esc(c.name)}</a>`;
       }).join('');
     }
 
@@ -46,7 +45,7 @@ async function loadCountries() {
     if (footerDest) {
       footerDest.innerHTML = '<h4>Study Destinations</h4>' +
         countries.slice(0, 8).map(c =>
-          `<a href="${esc(countryHref(c))}">${esc(c.name)}</a>`
+          `<a href="${esc(c.url)}">${esc(c.name)}</a>`
         ).join('');
     }
   } catch (_) {

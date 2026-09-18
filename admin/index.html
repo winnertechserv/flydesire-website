@@ -269,8 +269,8 @@
   <!-- COUNTRIES -->
   <div class="tab-content" id="tab-countries">
     <div class="toolbar">
-      <h2>Countries</h2>
-      <button class="btn btn-outline btn-sm" id="seed-countries-btn" style="display:none;">Seed Default Countries</button>
+      <h2>Study Destinations</h2>
+      <button class="btn btn-outline btn-sm" id="seed-countries-btn" style="display:none;">Seed Default Destinations</button>
     </div>
     <div class="add-form">
       <div class="field" style="flex:2;">
@@ -569,7 +569,7 @@
 <!-- Country Content Modal -->
 <div class="modal-overlay" id="content-modal-overlay">
   <div class="modal" style="max-width:700px;">
-    <div class="modal-header"><h3 id="content-modal-title">Edit Country Content</h3><button class="modal-close" id="content-modal-close">&#x2715;</button></div>
+    <div class="modal-header"><h3 id="content-modal-title">Edit Destination</h3><button class="modal-close" id="content-modal-close">&#x2715;</button></div>
     <div class="modal-body">
       <div class="modal-field"><label>Country Name</label><input type="text" id="content-name" /></div>
       <div class="modal-field">
@@ -582,9 +582,9 @@
         </div>
       </div>
       <div class="modal-field">
-        <label>Page Content</label>
-        <textarea class="content-textarea" id="content-body"></textarea>
-        <p class="content-hint">Use blank lines to separate paragraphs. Short lines without a period become headings on the country page.</p>
+        <label>Page Address</label>
+        <input type="text" id="content-url" placeholder="/study-in-australia/" />
+        <p class="content-hint">The destination page is a file in the website repository. This panel controls the menu entry — its name, flag, order and visibility. To change the page's wording, edit the content file and republish the site.</p>
       </div>
     </div>
     <div class="modal-footer">
@@ -1114,132 +1114,14 @@ document.getElementById('add-story-btn').onclick = async () => {
 
 // ══════════ COUNTRIES ══════════
 const DEFAULT_COUNTRIES = [
-  { flag:'🇦🇺', name:'Australia', slug:'australia', order:1, enabled:true, start_date:null, end_date:null, content:`Australia has consistently ranked among the world's premier destinations for international students. Home to eight of the top 100 universities globally, including the Australian National University, the University of Melbourne, the University of Sydney, and Monash University, Australia offers academic excellence alongside a vibrant multicultural lifestyle.
-
-Why Study in Australia?
-
-Australia's education system is internationally recognized for its quality, research focus, and strong industry partnerships. Universities maintain connections with leading global corporations, providing students with internship opportunities, industry projects, and graduate employment pathways. With over 700,000 international students enrolled annually, Australia has built extensive support systems for overseas learners.
-
-Student Visa — Subclass 500
-
-International students require the Student Visa (Subclass 500) to study in Australia. Key requirements include a Confirmation of Enrolment (CoE) from a CRICOS-registered institution, Overseas Student Health Cover (OSHC), evidence of sufficient financial capacity to cover tuition and living costs, English language proficiency through IELTS, PTE Academic, or TOEFL iBT, and a Genuine Temporary Entrant (GTE) statement. Students can work up to 48 hours per fortnight during study terms and unlimited hours during official course breaks.
-
-Tuition Fees and Cost of Living
-
-Undergraduate degrees typically range from AUD 20,000 to AUD 45,000 per year, while postgraduate programs cost between AUD 22,000 and AUD 50,000 annually. Living costs depend on your chosen city. Sydney and Melbourne average AUD 2,000 to AUD 2,500 per month. Cities such as Adelaide, Perth, and Brisbane offer more affordable alternatives.
-
-Post-Study Work — Temporary Graduate Visa (Subclass 485)
-
-Australia offers one of the most generous post-study work frameworks globally. Bachelor's graduates typically receive two to four years, master's graduates three to five years, and doctoral graduates four to six years. Students who study in regional Australia receive additional years. These post-study work years are invaluable for those pursuing permanent residency through Australia's General Skilled Migration programme.
-
-How Fly Desire Overseas Helps You
-
-At Fly Desire Overseas, we provide end-to-end support for students planning to study in Australia. Our counsellors assess your profile, recommend suitable institutions, manage the application process, and file your Subclass 500 visa with meticulous attention to detail. Our pre-departure briefing covers accommodation, banking, transport, and cultural adjustment. Contact us for a free consultation today.` },
-  { flag:'🇬🇧', name:'United Kingdom', slug:'united-kingdom', order:2, enabled:true, start_date:null, end_date:null, content:`The United Kingdom remains one of the world's most prestigious destinations for higher education. With universities like Oxford, Cambridge, Imperial College London, and University College London consistently ranking among the global top ten, a British degree carries unmatched international recognition.
-
-Why Study in the United Kingdom?
-
-The UK offers a unique blend of academic tradition and modern innovation. The Russell Group of 24 leading research universities produces graduates who are highly sought after across industries including finance, technology, healthcare, law, and engineering. One of the most appealing aspects is course duration — most bachelor's degrees are three years and master's degrees are one year, significantly reducing both time and financial investment compared to other countries.
-
-Student Visa
-
-To study in the UK, you will need a UK Student Visa. Key requirements include a Confirmation of Acceptance for Studies (CAS) from a licensed UK sponsor institution, proof of sufficient financial funds, English language proficiency through IELTS for UKVI, PTE Academic, or TOEFL, and a valid passport. Students can work up to 20 hours per week during term time and full-time during official vacations.
-
-Tuition Fees and Cost of Living
-
-Undergraduate fees for international students range from GBP 12,000 to GBP 38,000 per year, while postgraduate programs typically cost between GBP 12,000 and GBP 35,000 per year. Students in London should budget approximately GBP 1,300 to GBP 1,600 per month, while students in cities like Manchester, Leeds, or Edinburgh can manage on GBP 900 to GBP 1,200 per month.
-
-Post-Study Work — The Graduate Route
-
-The UK's Graduate Route allows international students who have completed an eligible degree to remain and work in the UK for two years after graduation (three years for PhD graduates). This visa requires no employer sponsorship, giving graduates the freedom to explore career opportunities across any industry.
-
-How Fly Desire Overseas Helps You
-
-Our team has extensive experience helping Indian students navigate the UK application and visa process. We assist with university shortlisting, personal statement writing, UCAS applications, CAS coordination, financial document preparation, and visa submission support. Contact us today to begin your UK education journey.` },
-  { flag:'🇺🇸', name:'United States', slug:'united-states', order:3, enabled:true, start_date:null, end_date:null, content:`The United States of America is home to more top-ranked universities than any other country in the world. From the historic Ivy League institutions to cutting-edge research universities and innovative state schools, American higher education represents the pinnacle of academic achievement and professional opportunity.
-
-Why Study in the United States?
-
-American universities are distinguished by their research funding, faculty credentials, campus facilities, and industry connections. Institutions such as MIT, Stanford, Harvard, Caltech, and the University of Chicago consistently lead global rankings. The USA's culture of innovation, entrepreneurship, and academic freedom fosters an environment where students are encouraged to question, create, and collaborate. Indian students form one of the largest international student communities in the USA.
-
-Student Visa — F-1
-
-International students in the USA typically study on an F-1 Student Visa. Requirements include an I-20 form from your SEVIS-registered institution, proof of financial ability to cover tuition and living expenses, English language proficiency through TOEFL iBT, IELTS, or Duolingo English Test scores, and a strong showing at your US Embassy visa interview.
-
-Tuition Fees and Cost of Living
-
-Private universities charge between USD 40,000 and USD 60,000 per year. Public state universities range from USD 20,000 to USD 40,000 per year for international students. Community colleges offer entry from USD 8,000 per year. Living costs range from approximately USD 1,000 per month in smaller college towns to USD 2,500 or more in cities like New York or San Francisco.
-
-Post-Study Work — OPT and STEM OPT
-
-All F-1 graduates are eligible for 12 months of Optional Practical Training (OPT). STEM degree holders receive a 24-month STEM OPT extension, providing a total of three years of US work authorization — significantly improving chances of securing H-1B employer sponsorship.
-
-How Fly Desire Overseas Helps You
-
-We help with university shortlisting, standardized test preparation guidance, statement of purpose writing, recommendation letter coordination, complete application management, and F-1 visa interview preparation. Contact us today for a personalized assessment.` },
-  { flag:'🇨🇦', name:'Canada', slug:'canada', order:4, enabled:true, start_date:null, end_date:null, content:`Canada has rapidly risen to become one of the world's most sought-after destinations for international students. Combining world-class education with generous post-study work rights and one of the most accessible permanent residency pathways globally, Canada offers not just a degree but a potential new home.
-
-Why Study in Canada?
-
-Institutions such as the University of Toronto, the University of British Columbia (UBC), McGill University, the University of Waterloo, and McMaster University rank among the world's leading universities. Canada's welcoming attitude toward immigrants and its goal of attracting skilled international graduates make it uniquely attractive for Indian students with long-term ambitions beyond just completing a degree.
-
-Study Permit
-
-To study in Canada, you require a Study Permit. Key requirements include an acceptance letter from a Designated Learning Institution (DLI), proof of sufficient financial capacity covering your first year of tuition and living costs, English or French language proficiency, and a clean criminal and medical record. Study Permit holders can work up to 20 hours per week off-campus during academic sessions and full-time during scheduled breaks.
-
-Tuition Fees and Cost of Living
-
-Undergraduate fees for international students typically range from CAD 20,000 to CAD 45,000 per year, while postgraduate programs cost between CAD 15,000 and CAD 35,000 annually. Toronto and Vancouver are the most expensive cities, with monthly expenses of approximately CAD 1,800 to CAD 2,500. Cities like Calgary, Ottawa, and Montreal are more affordable.
-
-Post-Study Work — PGWP
-
-The Post-Graduation Work Permit (PGWP) allows eligible graduates to remain in Canada and work for a duration equal to their program length, up to three years. This open work permit lets you work for any Canadian employer. This work experience is then used to qualify for permanent residency through the Canadian Experience Class (CEC) under the Express Entry system.
-
-How Fly Desire Overseas Helps You
-
-Our consultants have helped numerous Indian students secure Study Permits and admissions at top Canadian institutions. We guide you through institution selection, application preparation, Study Permit filing, and long-term permanent residency strategy. Contact us for a free consultation.` },
-  { flag:'🇳🇿', name:'New Zealand', slug:'new-zealand', order:5, enabled:true, start_date:null, end_date:null, content:`New Zealand offers a safe, welcoming, and academically excellent environment that is increasingly popular with Indian students. With eight universities and over 600 quality-assured institutions, New Zealand punches far above its weight in terms of educational quality and post-study opportunities.
-
-Why Study in New Zealand?
-
-The University of Auckland ranks in the world's top 100 for several subject areas. Other leading institutions include the University of Otago — renowned for health sciences — Victoria University of Wellington, and the University of Canterbury. New Zealand ranks among the safest countries in the world, with low crime rates and a stable political environment. The Indian community in New Zealand is well-established, providing students with cultural familiarity and community support.
-
-Student Visa
-
-To study in New Zealand, you need a Student Visa issued by Immigration New Zealand. Requirements include an offer of place from an NZQA-accredited institution, evidence of sufficient funds, English language proficiency through IELTS, PTE, or TOEFL, and a clean health and character record. Full-time international students enrolled in courses of more than two years can work up to 20 hours per week during study terms.
-
-Tuition Fees and Cost of Living
-
-Undergraduate degrees typically cost between NZD 22,000 and NZD 35,000 per year. Postgraduate programs range from NZD 26,000 to NZD 37,000 annually. Auckland averages approximately NZD 1,500 to NZD 2,000 per month in living costs. Cities such as Dunedin, Christchurch, and Wellington are more affordable.
-
-Post-Study Work — Post Study Work Visa
-
-New Zealand offers a Post Study Work Visa valid for one to three years depending on your qualification level and study location. Graduates who studied outside Auckland in regional New Zealand receive up to three years. This post-study work period provides experience needed for residency applications under the Skilled Migrant Category.
-
-How Fly Desire Overseas Helps You
-
-Fly Desire Overseas provides specialized guidance for students considering New Zealand. We help identify suitable universities and programs, prepare your student visa application, and connect you with accurate information about accommodation and student life. Contact us for a free consultation.` },
-  { flag:'🇪🇺', name:'Europe', slug:'europe', order:6, enabled:true, start_date:null, end_date:null, content:`Europe is rapidly emerging as a top alternative destination for Indian students seeking high-quality, affordable international education. From the tuition-free universities of Germany to research powerhouses in the Netherlands and France, Europe offers extraordinary diversity — all within the Schengen Area, allowing free movement across 26 European countries.
-
-Why Study in Europe?
-
-Institutions such as the Technical University of Munich (TUM), LMU Munich, Delft University of Technology, the University of Amsterdam, and Trinity College Dublin rank among the world's finest. Many European universities offer English-taught programs at bachelor's and master's level. Most significantly, German public universities charge no tuition fees to international students — only a nominal semester contribution of EUR 100 to EUR 350.
-
-Key Study Destinations in Europe
-
-Germany is the most popular European destination for Indian students due to free public university education and strong engineering programs. The Netherlands is popular for English-taught programs in business, engineering, and social sciences. Ireland, as an English-speaking EU member, is especially attractive for students seeking European experience with English-language education. France offers world-class education in engineering, business, and sciences.
-
-Student Visa for Europe
-
-For most Schengen countries, Indian students need a National Long-Stay Visa (Type D). Requirements typically include an admission letter from a recognized European university, proof of financial sufficiency (EUR 700 to EUR 1,000 per month), valid health insurance, accommodation confirmation, and a clean record.
-
-Tuition Fees and Cost of Living
-
-German public universities charge virtually nothing. Dutch universities charge EUR 8,000 to EUR 20,000 per year for non-EEA students. Irish universities charge EUR 10,000 to EUR 25,000 per year. Living costs range from EUR 700 to EUR 1,000 per month in Germany and the Netherlands, while Ireland is higher at EUR 1,200 to EUR 1,500 per month.
-
-How Fly Desire Overseas Helps You
-
-Whether you are targeting Germany's tuition-free universities, the Netherlands' internationally renowned programs, or Ireland's English-language institutions, our counsellors provide step-by-step support from university selection and application preparation to visa filing and pre-departure briefings. Contact us today for a free consultation on studying in Europe.` }
+  { flag:'🇦🇺', name:'Australia',      slug:'australia',      url:'/study-in-australia/',   order:1, enabled:true, start_date:null, end_date:null },
+  { flag:'🇬🇧', name:'United Kingdom', slug:'united-kingdom', url:'/study-in-uk/',          order:2, enabled:true, start_date:null, end_date:null },
+  { flag:'🇨🇦', name:'Canada',         slug:'canada',         url:'/study-in-canada/',      order:3, enabled:true, start_date:null, end_date:null },
+  { flag:'🇺🇸', name:'United States',  slug:'united-states',  url:'/study-in-usa/',         order:4, enabled:true, start_date:null, end_date:null },
+  { flag:'🇩🇪', name:'Germany',        slug:'germany',        url:'/study-in-germany/',     order:5, enabled:true, start_date:null, end_date:null },
+  { flag:'🇮🇹', name:'Italy',          slug:'italy',          url:'/study-in-italy/',       order:6, enabled:true, start_date:null, end_date:null },
+  { flag:'🇮🇪', name:'Ireland',        slug:'ireland',        url:'/study-in-ireland/',     order:7, enabled:true, start_date:null, end_date:null },
+  { flag:'🇳🇿', name:'New Zealand',    slug:'new-zealand',    url:'/study-in-new-zealand/', order:8, enabled:true, start_date:null, end_date:null }
 ];
 
 async function loadCountries() {
@@ -1247,7 +1129,7 @@ async function loadCountries() {
   const seedBtn = document.getElementById('seed-countries-btn');
   const items = await getOrdered('countries');
   seedBtn.style.display = items.length === 0 ? 'inline-flex' : 'none';
-  if (!items.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty-row">No countries yet. Click "Seed Default Countries" to add the 6 default destinations.</td></tr>'; return; }
+  if (!items.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty-row">No destinations yet. Click "Seed Default Destinations" to add the eight published destination pages.</td></tr>'; return; }
   tbody.innerHTML = items.map((c, i) => `
     <tr>
       <td>${c.flag_url ? `<img src="${esc(c.flag_url)}" style="width:48px;height:34px;object-fit:cover;border-radius:4px;" />` : `<span style="font-size:1.4rem;">${esc(c.flag||'🌍')}</span>`}</td>
@@ -1255,7 +1137,8 @@ async function loadCountries() {
       <td><label class="toggle"><input type="checkbox" class="item-toggle" data-id="${esc(c.id)}" data-col="countries" ${c.enabled?'checked':''}><span class="toggle-slider"></span></label></td>
       <td>${fmtD(c.start_date)}</td><td>${fmtD(c.end_date)}</td>
       <td style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="btn btn-outline btn-sm edit-content-btn" data-id="${esc(c.id)}" data-name="${esc(c.name)}" data-flag-url="${esc(c.flag_url||'')}" data-slug="${esc(c.slug||'')}" data-content="${esc(c.content||'')}">Edit Content</button>
+        <a class="btn btn-outline btn-sm" href="${esc(c.url || '#')}" target="_blank" rel="noopener">Open ↗</a>
+        <button class="btn btn-outline btn-sm edit-content-btn" data-id="${esc(c.id)}" data-name="${esc(c.name)}" data-flag-url="${esc(c.flag_url||'')}" data-slug="${esc(c.slug||'')}" data-url="${esc(c.url||'')}">Edit</button>
         ${reorderHtml(i, items.length)}
         ${dateActionsHtml(c.id,'countries',c.start_date,c.end_date)}
         <button class="btn btn-danger btn-sm del-btn" data-id="${esc(c.id)}" data-col="countries">Del</button>
@@ -1264,7 +1147,7 @@ async function loadCountries() {
   bindToggles(tbody); bindDateBtns(tbody); bindDelBtns(tbody, loadCountries);
   bindReorder(tbody, items, 'countries', loadCountries);
   tbody.querySelectorAll('.edit-content-btn').forEach(b => {
-    b.onclick = () => openContentModal(b.dataset.id, b.dataset.name, b.dataset.flagUrl, b.dataset.content, b.dataset.slug);
+    b.onclick = () => openContentModal(b.dataset.id, b.dataset.name, b.dataset.flagUrl, b.dataset.url, b.dataset.slug);
   });
 }
 
@@ -1285,7 +1168,7 @@ document.getElementById('add-country-btn').onclick = async () => {
     await assertSlugFree(newSlug, null);
     let flag_url = '';
     if (file) { btn.textContent = 'Uploading…'; flag_url = await uploadToCloudinary(file); }
-    await addDoc(collection(db, 'countries'), { flag: '', flag_url, name, slug: newSlug, order: await nextOrder('countries'), enabled: true, start_date: null, end_date: null, content: '' });
+    await addDoc(collection(db, 'countries'), { flag: '', flag_url, name, slug: newSlug, url: '', order: await nextOrder('countries'), enabled: true, start_date: null, end_date: null });
     document.getElementById('c-name').value = '';
     document.getElementById('c-flag-file').value = '';
     document.getElementById('c-flag-filename').textContent = '';
@@ -1297,12 +1180,12 @@ document.getElementById('add-country-btn').onclick = async () => {
 
 // ── Country Content Modal ──
 let contentTargetId = null, currentContentSlug = null;
-function openContentModal(id, name, flagUrl, content, slugValue) {
+function openContentModal(id, name, flagUrl, url, slugValue) {
   contentTargetId = id;
   currentContentSlug = slugValue || '';
   document.getElementById('content-modal-title').textContent = `Edit: ${name}`;
   document.getElementById('content-name').value = name;
-  document.getElementById('content-body').value = content;
+  document.getElementById('content-url').value = url || '';
   const prev = document.getElementById('content-flag-preview');
   if (flagUrl) { prev.src = flagUrl; prev.style.display = 'block'; } else { prev.src = ''; prev.style.display = 'none'; }
   document.getElementById('content-flag-file').value = '';
@@ -1316,18 +1199,13 @@ document.getElementById('content-modal-overlay').onclick = e => { if (e.target =
 document.getElementById('content-save-btn').onclick = async () => {
   if (!contentTargetId) return;
   const name = document.getElementById('content-name').value.trim();
-  const content = document.getElementById('content-body').value;
+  const url = document.getElementById('content-url').value.trim();
   const file = document.getElementById('content-flag-file').files[0];
   const btn = document.getElementById('content-save-btn'); btn.disabled = true; btn.textContent = 'Saving…';
   try {
     const newSlug = slug(name);
     await assertSlugFree(newSlug, contentTargetId);
-    if (newSlug !== currentContentSlug && currentContentSlug) {
-      if (!confirm(`This changes the page address from /country.html?slug=${currentContentSlug} to /country.html?slug=${newSlug}. Existing links and search results pointing at the old address will stop working. Continue?`)) {
-        btn.disabled = false; btn.textContent = 'Save'; return;
-      }
-    }
-    const updates = { name, slug: newSlug, content };
+    const updates = { name, slug: newSlug, url };
     if (file) { btn.textContent = 'Uploading…'; updates.flag_url = await uploadToCloudinary(file); }
     await updateDoc(doc(db, 'countries', contentTargetId), updates);
     closeContentModal(); await loadCountries();
