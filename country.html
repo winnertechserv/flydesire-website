@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Abroad | Fly Desire Overseas</title>
+  <meta name="description" content="Study abroad guidance and student visa services by Fly Desire Overseas." />
+  <link rel="icon" type="image/svg+xml" href="/assets/fly-desire-logo-v3.svg" />
+  <link rel="shortcut icon" href="/assets/fly-desire-logo-v3.svg" />
+  <link rel="apple-touch-icon" href="/assets/fly-desire-logo-v3.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/index.html" aria-label="Fly Desire Home">
+          <img class="brand-logo" src="/assets/fly-desire-logo-v3.svg" alt="Fly Desire logo" />
+        </a>
+        <nav class="nav" id="main-nav">
+          <a class="nav-link" href="/index.html">Home</a>
+          <a class="nav-link" href="/about.html">About Us</a>
+          <a class="nav-link" href="/services.html">Services</a>
+          <div class="nav-item" id="countries-nav-item">
+            <button class="nav-link nav-dropdown-btn" id="countries-btn" aria-haspopup="true" aria-expanded="false">Countries ▾</button>
+            <div class="nav-dropdown" id="countries-dropdown" role="menu"></div>
+          </div>
+          <a class="nav-link" href="/contact.html">Contact</a>
+          <div class="nav-item" id="stories-nav-item">
+            <button class="nav-link nav-dropdown-btn" id="stories-btn" aria-haspopup="true" aria-expanded="false">Stories ▾</button>
+            <div class="nav-dropdown" id="stories-dropdown" role="menu">
+              <a class="nav-dropdown-link" href="/success-stories.html">Success Stories</a>
+              <a class="nav-dropdown-link" href="/testimonials.html">Testimonials</a>
+            </div>
+          </div>
+        </nav>
+        <div class="header-actions">
+          <a class="header-phone" href="tel:+918826947257">+91 88269 47257</a>
+          <a class="btn btn-secondary" href="/contact.html">Free Consultation</a>
+        </div>
+        <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="main-nav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="page-hero hero-gradient" id="country-hero">
+        <div class="container">
+          <div class="country-hero-flag" id="country-flag"></div>
+          <span class="section-tag" id="country-tag">Study Abroad</span>
+          <h1 id="country-title">Loading…</h1>
+          <p id="country-subtitle">Expert visa guidance and admissions support by Fly Desire Overseas.</p>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container" style="max-width:860px;">
+          <div id="country-loading" style="text-align:center;padding:60px 0;color:var(--text-muted);">Loading country information…</div>
+          <div class="country-content" id="country-content" style="display:none;"></div>
+          <div id="country-not-found" style="display:none;text-align:center;padding:60px 0;">
+            <p class="muted">Country information not found. Please check the URL or <a href="/contact.html" style="color:var(--gold);">contact us</a> for guidance.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img class="footer-logo" src="/assets/fly-desire-logo-v3.svg" alt="Fly Desire logo" />
+          </div>
+          <p>Fly Desire Overseas is an India-based overseas education consultancy specializing in student visa services and international admissions since 2018.</p>
+          <div class="social-row">
+            <a href="#">Facebook</a>
+            <a href="#">Instagram</a>
+            <a href="#">LinkedIn</a>
+            <a href="#">Twitter</a>
+          </div>
+        </div>
+        <div>
+          <h4>Quick Links</h4>
+          <a href="/index.html">Home</a>
+          <a href="/about.html">About Us</a>
+          <a href="/services.html">Our Services</a>
+          <a href="/contact.html">Contact Us</a>
+          <a href="/success-stories.html">Success Stories</a>
+          <a href="/testimonials.html">Testimonials</a>
+        </div>
+        <div id="footer-destinations">
+          <h4>Study Destinations</h4>
+          <p>Australia</p>
+          <p>United Kingdom</p>
+          <p>United States</p>
+          <p>Canada</p>
+          <p>New Zealand</p>
+          <p>Europe</p>
+        </div>
+        <div id="footer-contact-info">
+          <h4>Our Offices</h4>
+          <p class="office"><strong>Delhi Office</strong><br />G-122, Adhyapak Nagar, Nangloi, West Delhi, Delhi – 110041</p>
+          <p class="office"><strong>Lucknow Office</strong><br />C 4/50, Viraj Khand-4, Gomti Nagar, Lucknow, UP – 226010</p>
+          <a href="tel:+918826947257">+91 88269 47257</a>
+          <a href="mailto:admissions@flydesire.com">admissions@flydesire.com</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 Fly Desire Overseas. All rights reserved.</p>
+        <p>GST: 07DVFPK0867L1Z6</p>
+      </div>
+    </footer>
+
+    <a class="whatsapp-fab" href="https://wa.me/918826947257?text=Hello!%20I'm%20interested%20in%20overseas%20education%20consultation." target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
+      <span>💬</span>
+      <span class="fab-badge">1</span>
+    </a>
+  </div>
+
+  <script>
+    const toggle = document.querySelector('.menu-toggle');
+    const nav = document.getElementById('main-nav');
+    toggle.addEventListener('click', () => {
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!expanded));
+      nav.classList.toggle('nav-open');
+    });
+  </script>
+
+  <script type="module">
+    import { db } from '/firebase-config.js';
+    import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/11.7.1/firebase-firestore.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get('slug');
+
+    async function loadCountry() {
+      const loadingEl = document.getElementById('country-loading');
+      const contentEl = document.getElementById('country-content');
+      const notFoundEl = document.getElementById('country-not-found');
+
+      if (!slug || !/^[a-z0-9-]{1,100}$/.test(slug)) {
+        loadingEl.style.display = 'none';
+        notFoundEl.style.display = 'block';
+        return;
+      }
+
+      try {
+        const snap = await getDocs(query(collection(db, 'countries'), where('slug', '==', slug)));
+        if (snap.empty) {
+          loadingEl.style.display = 'none';
+          notFoundEl.style.display = 'block';
+          return;
+        }
+
+        const country = snap.docs[0].data();
+
+        document.title = `Study in ${country.name} | Fly Desire Overseas`;
+        document.querySelector('meta[name="description"]').setAttribute('content',
+          `Expert student visa guidance and admissions support for studying in ${country.name} by Fly Desire Overseas.`);
+
+        const flagEl = document.getElementById('country-flag');
+        if (country.flag_url) {
+          flagEl.innerHTML = `<img src="${escHtml(country.flag_url)}" alt="${escHtml(country.name)} flag" style="height:80px;border-radius:6px;object-fit:cover;" />`;
+        } else {
+          flagEl.textContent = country.flag || '';
+        }
+        document.getElementById('country-tag').textContent = `Study in ${country.name}`;
+        document.getElementById('country-title').textContent = `Study in ${country.name}`;
+
+        // Render content: split on double newlines into paragraphs
+        const content = country.content || '';
+        const paragraphs = content.split(/\n\n+/).filter(p => p.trim());
+        contentEl.innerHTML = paragraphs.map(p => {
+          const trimmed = p.trim();
+          // Lines that look like headings (short, no period at end, title-like)
+          if (trimmed.length < 80 && !trimmed.endsWith('.') && !trimmed.startsWith('-')) {
+            return `<h2>${escHtml(trimmed)}</h2>`;
+          }
+          return `<p>${escHtml(trimmed)}</p>`;
+        }).join('') +
+        `<div class="country-cta-strip">
+          <h3>Ready to Study in ${escHtml(country.name)}?</h3>
+          <p>Our expert counsellors at Fly Desire Overseas are here to guide you through every step — from university selection to visa approval.</p>
+          <a class="btn btn-secondary btn-lg" href="/contact.html">Book Free Consultation</a>
+        </div>`;
+
+        loadingEl.style.display = 'none';
+        contentEl.style.display = 'block';
+      } catch (err) {
+        loadingEl.textContent = 'Unable to load country information. Please try again later.';
+      }
+    }
+
+    function escHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    loadCountry();
+  </script>
+  <script type="module" src="/shared.js"></script>
+</body>
+</html>

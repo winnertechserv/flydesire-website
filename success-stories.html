@@ -21,9 +21,18 @@
           <a class="nav-link" href="/index.html">Home</a>
           <a class="nav-link" href="/about.html">About Us</a>
           <a class="nav-link" href="/services.html">Services</a>
+          <div class="nav-item" id="countries-nav-item">
+            <button class="nav-link nav-dropdown-btn" id="countries-btn" aria-haspopup="true" aria-expanded="false">Countries ▾</button>
+            <div class="nav-dropdown" id="countries-dropdown" role="menu"></div>
+          </div>
           <a class="nav-link" href="/contact.html">Contact</a>
-          <a class="nav-link active" href="/success-stories.html">Success Stories</a>
-          <a class="nav-link" href="/testimonials.html">Testimonials</a>
+          <div class="nav-item" id="stories-nav-item">
+            <button class="nav-link nav-dropdown-btn" id="stories-btn" aria-haspopup="true" aria-expanded="false">Stories ▾</button>
+            <div class="nav-dropdown" id="stories-dropdown" role="menu">
+              <a class="nav-dropdown-link active" href="/success-stories.html">Success Stories</a>
+              <a class="nav-dropdown-link" href="/testimonials.html">Testimonials</a>
+            </div>
+          </div>
         </nav>
         <div class="header-actions">
           <a class="header-phone" href="tel:+918826947257">+91 88269 47257</a>
@@ -78,7 +87,7 @@
           <a href="/success-stories.html">Success Stories</a>
           <a href="/testimonials.html">Testimonials</a>
         </div>
-        <div>
+        <div id="footer-destinations">
           <h4>Study Destinations</h4>
           <p>Australia</p>
           <p>United Kingdom</p>
@@ -87,7 +96,7 @@
           <p>New Zealand</p>
           <p>Europe</p>
         </div>
-        <div>
+        <div id="footer-contact-info">
           <h4>Our Offices</h4>
           <p class="office"><strong>Delhi Office</strong><br />G-122, Adhyapak Nagar, Nangloi, West Delhi, Delhi – 110041</p>
           <p class="office"><strong>Lucknow Office</strong><br />C 4/50, Viraj Khand-4, Gomti Nagar, Lucknow, UP – 226010</p>
@@ -115,14 +124,36 @@
       toggle.setAttribute('aria-expanded', String(!expanded));
       nav.classList.toggle('nav-open');
     });
+  </script>
+
+  <script type="module">
+    import { db } from '/firebase-config.js';
+    import { collection, getDocs } from 'https://www.gstatic.com/firebasejs/11.7.1/firebase-firestore.js';
+
+    const today = new Date().toISOString().split('T')[0];
+
+    function isVisible(item) {
+      if (!item.enabled) return false;
+      if (item.start_date && today < item.start_date) return false;
+      if (item.end_date && today > item.end_date) return false;
+      return true;
+    }
+
+    // Sort on the client: an `orderBy('order')` query silently drops documents that
+    // lack the field, which would hide content added outside the admin panel.
+    async function getOrdered(name) {
+      const snap = await getDocs(collection(db, name));
+      return snap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER));
+    }
 
     async function loadGallery() {
       const container = document.getElementById('success-gallery');
       try {
-        const response = await fetch('./success-stories/manifest.json', { cache: 'no-store' });
-        const items = await response.json();
-        if (!Array.isArray(items) || items.length === 0) {
-          container.innerHTML = '<p class="muted">No success stories yet. Add images to the folder and update manifest.json.</p>';
+        const items = (await getOrdered('success_stories')).filter(isVisible);
+        if (items.length === 0) {
+          container.innerHTML = '<p class="muted">No success stories to show right now.</p>';
           return;
         }
         container.innerHTML = '';
@@ -130,8 +161,9 @@
           const card = document.createElement('div');
           card.className = 'gallery-card';
           const img = document.createElement('img');
-          img.src = `./success-stories/${item.src}`;
-          img.alt = item.alt || 'Success story';
+          img.src = item.image_url;
+          img.alt = item.alt || item.title || 'Success story';
+          img.loading = 'lazy';
           card.appendChild(img);
           container.appendChild(card);
         });
@@ -142,5 +174,6 @@
 
     loadGallery();
   </script>
+  <script type="module" src="/shared.js"></script>
 </body>
 </html>

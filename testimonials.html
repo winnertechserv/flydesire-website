@@ -21,9 +21,18 @@
           <a class="nav-link" href="/index.html">Home</a>
           <a class="nav-link" href="/about.html">About Us</a>
           <a class="nav-link" href="/services.html">Services</a>
+          <div class="nav-item" id="countries-nav-item">
+            <button class="nav-link nav-dropdown-btn" id="countries-btn" aria-haspopup="true" aria-expanded="false">Countries ▾</button>
+            <div class="nav-dropdown" id="countries-dropdown" role="menu"></div>
+          </div>
           <a class="nav-link" href="/contact.html">Contact</a>
-          <a class="nav-link" href="/success-stories.html">Success Stories</a>
-          <a class="nav-link active" href="/testimonials.html">Testimonials</a>
+          <div class="nav-item" id="stories-nav-item">
+            <button class="nav-link nav-dropdown-btn" id="stories-btn" aria-haspopup="true" aria-expanded="false">Stories ▾</button>
+            <div class="nav-dropdown" id="stories-dropdown" role="menu">
+              <a class="nav-dropdown-link" href="/success-stories.html">Success Stories</a>
+              <a class="nav-dropdown-link active" href="/testimonials.html">Testimonials</a>
+            </div>
+          </div>
         </nav>
         <div class="header-actions">
           <a class="header-phone" href="tel:+918826947257">+91 88269 47257</a>
@@ -57,18 +66,13 @@
         </div>
       </section>
 
-      <section class="section section-muted">
+      <section class="section section-muted" id="video-section">
         <div class="container">
           <div class="section-header">
             <span class="section-tag">Video Stories</span>
             <h2>Hear It from Our Students</h2>
-            <p>Drop in your YouTube links if you want video testimonials.</p>
           </div>
-          <div class="video-grid">
-            <div class="video-card">Video Slot 1</div>
-            <div class="video-card">Video Slot 2</div>
-            <div class="video-card">Video Slot 3</div>
-          </div>
+          <div class="video-grid" id="video-grid"></div>
         </div>
       </section>
     </main>
@@ -96,7 +100,7 @@
           <a href="/success-stories.html">Success Stories</a>
           <a href="/testimonials.html">Testimonials</a>
         </div>
-        <div>
+        <div id="footer-destinations">
           <h4>Study Destinations</h4>
           <p>Australia</p>
           <p>United Kingdom</p>
@@ -105,7 +109,7 @@
           <p>New Zealand</p>
           <p>Europe</p>
         </div>
-        <div>
+        <div id="footer-contact-info">
           <h4>Our Offices</h4>
           <p class="office"><strong>Delhi Office</strong><br />G-122, Adhyapak Nagar, Nangloi, West Delhi, Delhi – 110041</p>
           <p class="office"><strong>Lucknow Office</strong><br />C 4/50, Viraj Khand-4, Gomti Nagar, Lucknow, UP – 226010</p>
@@ -125,32 +129,6 @@
     </a>
   </div>
 
-  <script id="testimonial-data" type="application/json">
-[
-  {
-    "name": "Student 1",
-    "program": "Bachelor Student",
-    "university": "University of Essex",
-    "quote": "I am incredibly satisfied with the experience. The team assisted me not only with obtaining my visa but also provided comprehensive support throughout my entire study application process.",
-    "image": "gagandeep.svg"
-  },
-  {
-    "name": "Student 2",
-    "program": "Masters Student",
-    "university": "University of Westminster",
-    "quote": "I had an amazing experience. Thanks for helping me with admission, interview tips, and visa guidance.",
-    "image": "deepak.svg"
-  },
-  {
-    "name": "Student 3",
-    "program": "MBA Student",
-    "university": "Brunel University",
-    "quote": "My visa process to the UK was effortless with their support. The interview preparation was excellent.",
-    "image": "bittu.svg"
-  }
-]
-  </script>
-
   <script>
     const toggle = document.querySelector('.menu-toggle');
     const nav = document.getElementById('main-nav');
@@ -159,35 +137,47 @@
       toggle.setAttribute('aria-expanded', String(!expanded));
       nav.classList.toggle('nav-open');
     });
+  </script>
+
+  <script type="module">
+    import { db } from '/firebase-config.js';
+    import { collection, getDocs } from 'https://www.gstatic.com/firebasejs/11.7.1/firebase-firestore.js';
+
+    const today = new Date().toISOString().split('T')[0];
+
+    function isVisible(item) {
+      if (!item.enabled) return false;
+      if (item.start_date && today < item.start_date) return false;
+      if (item.end_date && today > item.end_date) return false;
+      return true;
+    }
+
+    // Sort on the client: an `orderBy('order')` query silently drops documents that
+    // lack the field, which would hide content added outside the admin panel.
+    async function getOrdered(name) {
+      const snap = await getDocs(collection(db, name));
+      return snap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER));
+    }
 
     async function loadTestimonials() {
       const container = document.getElementById('testimonial-grid');
-      const manifestUrl = new URL('testimonials/manifest.json', window.location.href).toString();
-      const manifestUrls = [manifestUrl, './testimonials/manifest.json'];
       try {
-        let response = null;
-        for (const url of manifestUrls) {
-          response = await fetch(url, { cache: 'no-store' });
-          if (response.ok) break;
-        }
-        let items = null;
-        if (response && response.ok) {
-          items = await response.json();
-        } else {
-          const fallback = document.getElementById('testimonial-data');
-          items = fallback ? JSON.parse(fallback.textContent) : null;
-        }
-        if (!Array.isArray(items) || items.length === 0) {
-          container.innerHTML = '<p class="muted">No testimonials yet. Update testimonials/manifest.json.</p>';
+        const items = (await getOrdered('testimonials')).filter(isVisible);
+
+        if (items.length === 0) {
+          container.innerHTML = '<p class="muted">No testimonials to show right now.</p>';
           return;
         }
+
         container.innerHTML = '';
         items.forEach((item) => {
           const card = document.createElement('div');
           card.className = 'testimonial-card';
 
           const img = document.createElement('img');
-          img.src = `./testimonials/${item.image}`;
+          img.src = item.image_url || `/testimonials/${item.image}`;
           img.alt = item.name || 'Student';
 
           const program = document.createElement('span');
@@ -195,15 +185,68 @@
           program.textContent = item.program || 'Student';
 
           const quote = document.createElement('p');
-          quote.textContent = item.quote || '';card.appendChild(uni);
+          quote.textContent = item.quote || '';
+
+          const uni = document.createElement('strong');
+          uni.textContent = item.university || '';
+
+          card.appendChild(img);
+          card.appendChild(program);
+          card.appendChild(quote);
+          card.appendChild(uni);
           container.appendChild(card);
         });
       } catch (err) {
-        container.innerHTML = '<p class="muted">Unable to load testimonials right now. Please check testimonials/manifest.json.</p>';
+        container.innerHTML = '<p class="muted">Unable to load testimonials right now.</p>';
       }
     }
 
+    async function loadVideos() {
+      const section = document.getElementById('video-section');
+      const grid = document.getElementById('video-grid');
+      try {
+        const videos = (await getOrdered('youtube_videos')).filter(isVisible);
+
+        if (videos.length === 0) {
+          section.style.display = 'none';
+          return;
+        }
+
+        grid.innerHTML = '';
+        videos.forEach((v) => {
+          const videoId = extractYouTubeId(v.url);
+          if (!videoId) return;
+          const wrapper = document.createElement('div');
+          wrapper.className = 'video-card';
+          wrapper.innerHTML = `<iframe
+            src="https://www.youtube.com/embed/${videoId}"
+            title="${escapeHtml(v.title || 'Student video')}"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+            loading="lazy"
+            sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+            style="width:100%;aspect-ratio:16/9;border-radius:8px;"></iframe>`;
+          grid.appendChild(wrapper);
+        });
+      } catch (err) {
+        section.style.display = 'none';
+      }
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
     loadTestimonials();
+    loadVideos();
   </script>
+  <script type="module" src="/shared.js"></script>
 </body>
 </html>
