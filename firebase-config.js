@@ -1,6 +1,5 @@
 import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/11.7.1/firebase-app.js';
 import { getFirestore } from 'https://www.gstatic.com/firebasejs/11.7.1/firebase-firestore.js';
-import { getAuth, GoogleAuthProvider } from 'https://www.gstatic.com/firebasejs/11.7.1/firebase-auth.js';
 import { initializeAppCheck, ReCaptchaV3Provider } from 'https://www.gstatic.com/firebasejs/11.7.1/firebase-app-check.js';
 
 const firebaseConfig = {
@@ -16,7 +15,9 @@ const firebaseConfig = {
 // reCAPTCHA v3 site key, shared by the contact form and App Check.
 export const RECAPTCHA_SITE_KEY = '6LfV7eksAAAAAI-ActnEAQ-s4HL-qGQPIFrN-b2f';
 
-const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+// Only the admin panel needs Auth; auth-config.js adds it there. Importing it here
+// would pull the Auth SDK - and its sign-in iframe - into every public page.
+export const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 
 // App Check is what actually keeps unauthenticated writes (leads, profiles) honest —
 // the rules can only check shape, not who is calling.
@@ -42,8 +43,6 @@ try {
 }
 
 export const db = getFirestore(app);
-export const auth = getAuth(app);
-export const googleProvider = new GoogleAuthProvider();
 
 /** Escape a value for interpolation into HTML text or a double-quoted attribute. */
 export function esc(s) {
