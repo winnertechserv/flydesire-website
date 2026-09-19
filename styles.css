@@ -1681,3 +1681,14 @@ main {
   .hero-cta .btn { width: 100%; }
   .hero-stats { gap: 18px; }
 }
+
+/* ── Mobile: the highlighted CTA lives in the menu, since .header-actions is hidden ── */
+.nav-cta { display: none; }
+@media (max-width: 1180px) {
+  .nav-cta {
+    display: inline-flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: 6px;
+  }
+}

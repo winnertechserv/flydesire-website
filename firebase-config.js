@@ -19,15 +19,20 @@ export const RECAPTCHA_SITE_KEY = '6LfV7eksAAAAAI-ActnEAQ-s4HL-qGQPIFrN-b2f';
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 
 // App Check is what actually keeps unauthenticated writes (leads, profiles) honest —
-// the rules can only check shape, not who is calling. Enforcement is switched on in the
-// Firebase console once the metrics show verified traffic; until then this is a no-op.
+// the rules can only check shape, not who is calling.
+//
+// Set this to true only AFTER the App Check API is enabled and the web app is
+// registered in the Firebase console (DEPLOYMENT.md step 4). Until then the SDK
+// retries a token exchange that answers 403, which puts a handful of failed
+// requests and console errors on every page load for every visitor.
+const APP_CHECK_ENABLED = false;
 const isLocal = ['localhost', '127.0.0.1', '::1'].includes(self.location.hostname);
-if (isLocal) {
+if (APP_CHECK_ENABLED && isLocal) {
   // Lets the emulator and local previews obtain a debug token instead of a real attestation.
   self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
 }
 try {
-  initializeAppCheck(app, {
+  if (APP_CHECK_ENABLED) initializeAppCheck(app, {
     provider: new ReCaptchaV3Provider(RECAPTCHA_SITE_KEY),
     isTokenAutoRefreshEnabled: true
   });

@@ -45,6 +45,7 @@ export function nav(active, countries) {
           </div>
           ${link('/about.html', 'About Us', 'about')}
           ${link('/contact.html', 'Contact', 'contact')}
+          <a class="btn btn-secondary nav-cta" href="/check-my-profile/">Check My Profile</a>
         </nav>`;
 }
 
