@@ -36,12 +36,21 @@ lands on the "not authorised" screen:
 The contact and profile forms are open to the public by design; the rules pin their
 shape but cannot tell a student from a script. App Check is what does that.
 
-1. Firebase console → App Check → register the web app with the **reCAPTCHA v3**
+1. **Enable the App Check API** on the project
+   (`console.developers.google.com/apis/api/firebaseappcheck.googleapis.com`). Until
+   this is done the SDK's token exchange answers 403, which is why
+   `APP_CHECK_ENABLED` in `firebase-config.js` currently ships as `false`.
+2. Firebase console → App Check → register the web app with the **reCAPTCHA v3**
    provider, using the same site key as `RECAPTCHA_SITE_KEY` in `firebase-config.js`.
-2. Leave Firestore enforcement **off** at first and watch the App Check metrics.
-3. When verified requests dominate, switch Firestore to enforced.
-4. For local development, the browser console prints a debug token on first load —
+3. Set `APP_CHECK_ENABLED = true` in `firebase-config.js` and redeploy hosting.
+4. Leave Firestore enforcement **off** at first and watch the App Check metrics.
+5. When verified requests dominate, switch Firestore to enforced.
+6. For local development, the browser console prints a debug token on first load —
    add it under App Check → Apps → Manage debug tokens.
+
+Until step 5 is done, the `leads` collection accepts writes from anything that sends
+the right shape. The rules stop malformed and forged records; App Check is what stops
+volume.
 
 Doing it in this order means a key mismatch cannot take the live contact form down.
 
@@ -84,7 +93,16 @@ cannot serve the same domain.
 2. Add the custom domain in Firebase Hosting and follow its DNS instructions.
 3. Once DNS has propagated, delete `CNAME` and disable the GitHub Pages build.
 
-## 9. Still to arrange
+## 9. Clean up after security testing
+
+Two deliberately-labelled test documents were written to the live `leads` collection
+while testing the rules. Delete them from the admin panel's Leads tab:
+
+* `ZZ SECURITY TEST - please delete` — proof that the old rules accepted a forged
+  submission with an unverified captcha token and an injected field
+* `ZZ TEST` — an end-to-end check of the contact form against live Firestore
+
+## 10. Still to arrange
 
 * **Lead notification email.** Submissions land in Firestore and appear in `/admin`,
   but nothing emails the team. That needs a Cloud Function plus an email provider, or
