@@ -107,7 +107,7 @@ img {
 
 .nav {
   display: flex;
-  gap: 18px;
+  gap: 16px;
   align-items: center;
 }
 
@@ -795,13 +795,13 @@ main {
   50% { transform: translateY(-10px); }
 }
 
-@media (max-width: 1320px) {
+@media (max-width: 1420px) {
   .header-phone {
     display: none;
   }
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1280px) {
   .nav {
     position: fixed;
     top: 80px;
@@ -1269,7 +1269,7 @@ main {
   color: var(--gold);
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1280px) {
   .nav-item { width: 100%; }
   .nav-dropdown-btn { width: 100%; text-align: left; padding: 0; }
   .nav-dropdown {
@@ -1684,7 +1684,7 @@ main {
 
 /* ── Mobile: the highlighted CTA lives in the menu, since .header-actions is hidden ── */
 .nav-cta { display: none; }
-@media (max-width: 1180px) {
+@media (max-width: 1280px) {
   .nav-cta {
     display: inline-flex;
     justify-content: center;
