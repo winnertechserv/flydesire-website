@@ -116,6 +116,7 @@ img {
   position: relative;
   padding-bottom: 6px;
   color: var(--text);
+  white-space: nowrap;
 }
 
 .nav-link.active {
