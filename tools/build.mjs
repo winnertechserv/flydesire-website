@@ -18,13 +18,21 @@ import c1 from './content/countries-1.mjs';
 import c2 from './content/countries-2.mjs';
 import c3 from './content/countries-3.mjs';
 import c4 from './content/countries-4.mjs';
-import { CATEGORIES, COURSES } from './content/courses.mjs';
+import { CATEGORIES, COURSES as COURSES_1 } from './content/courses.mjs';
+import COURSES_2 from './content/courses-2.mjs';
+import { EXTRAS } from './content/course-extras.mjs';
 import { HOW_IT_WORKS, UPDATES, LEGAL } from './content/pages.mjs';
 import { COMPARE, LEVELS, REVIEWED } from './content/compare.mjs';
 import { comparePage, budgetPage } from './tools-pages.mjs';
+import p1 from './content/profiles-1.mjs';
+import p2 from './content/profiles-2.mjs';
+import p3 from './content/profiles-3.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LAST_REVIEWED = '18 September 2026';
+
+const PROFILES = [...p1, ...p2, ...p3];
+const COURSES = [...COURSES_1, ...COURSES_2];
 
 // Nav order for the Study Destinations menu.
 const COUNTRIES = [...c1, ...c2, ...c3, ...c4];
@@ -103,6 +111,7 @@ function countryPage(country) {
 }
 
 function coursePage(course) {
+  const extras = EXTRAS[course.slug];
   const countryLinks = course.countries.map(name => {
     const c = COUNTRIES.find(x => x.name === name);
     return c ? `<a href="${c.url}">${esc(name)}</a>` : esc(name);
@@ -122,6 +131,16 @@ function coursePage(course) {
     section('Where You Can Study It', `            <div class="link-grid">\n              ${countryLinks}\n            </div>`),
     section('General Entry Requirements', list(course.requirements)),
     section('Indicative Costs', list(course.costs)),
+    extras?.careers ? section('Career Areas This Course Leads Toward',
+      list(extras.careers) +
+      `            <p class="tool-note">These are the areas graduates typically work in. Where you end up depends on your own experience, the job market and the immigration rules in force — a course cannot promise a role.</p>`) : '',
+    extras?.further_study ? section('Further Study Options', list(extras.further_study)) : '',
+    extras?.profiles?.length ? section('If This Describes You',
+      `            <div class="link-grid">\n              ` +
+      extras.profiles.map(slug => {
+        const pr = PROFILES.find(x => x.slug === slug);
+        return pr ? `<a href="${pr.url}">${esc(pr.heading)}</a>` : '';
+      }).filter(Boolean).join('\n              ') + `\n            </div>`) : '',
     faqSection(course.faqs),
     reviewNote('course'),
     ctaStrip(`studying ${course.name} abroad`),
@@ -228,6 +247,88 @@ async function writeFileAt(file, html) {
   console.log('wrote', file);
 }
 
+/** A student-profile page (§3): one real search, answered honestly. */
+function profilePage(profile) {
+  const hero = `      <section class="page-hero hero-gradient">
+        <div class="container">
+          <span class="section-tag">Study Abroad Guide</span>
+          <h1>${esc(profile.heading)}</h1>
+          <p>${esc(profile.tagline)}</p>
+        </div>
+      </section>`;
+
+  const related = PROFILES.filter(p => p.slug !== profile.slug).slice(0, 5)
+    .map(p => `<a href="${p.url}">${esc(p.name)}</a>`).join('\n              ');
+
+  const body = [
+    paras(profile.intro),
+    ...profile.sections.map(sec =>
+      section(sec.h, (sec.p ? paras(sec.p) : '') + (sec.l?.length ? (sec.p ? '\n' : '') + list(sec.l) : ''))),
+    faqSection(profile.faqs),
+    reviewNote('country'),
+    ctaStrip('this profile', 'Want this checked against your actual marks?'),
+    `            <h2>Work Out Your Options</h2>\n            <div class="link-grid">
+              <a href="/check-my-profile/">Free profile assessment</a>
+              <a href="/compare-countries/">Compare destinations</a>
+              <a href="/budget-calculator/">Estimate your first-year budget</a>
+              <a href="/courses/">Browse courses</a>
+            </div>`,
+    `            <h2>Other Student Guides</h2>\n            <div class="link-grid">
+              ${related}
+            </div>`
+  ].join('\n\n');
+
+  return renderPage({
+    title: profile.title,
+    description: profile.description,
+    canonical: profile.url,
+    active: 'tools',
+    breadcrumbs: [
+      { name: 'Home', url: '/' },
+      { name: 'Study Abroad Guides', url: '/study-abroad-guides/' },
+      { name: profile.name, url: profile.url }
+    ],
+    schema: faqSchema(profile.faqs),
+    hero,
+    body
+  }, COUNTRIES);
+}
+
+function profilesHub() {
+  const groups = [
+    ['By qualification', PROFILES.filter(p => p.slug.includes('after-1') || p.slug.includes('after-b'))],
+    ['By marks', PROFILES.filter(p => p.slug.includes('percent'))],
+    ['By English score', PROFILES.filter(p => p.slug.includes('ielts') || p.slug.includes('pte'))],
+    ['Other situations', PROFILES.filter(p => p.slug.includes('study-gap'))]
+  ];
+
+  const body = [
+    `            <p>Honest answers to the questions students actually search for — what is realistic for your qualification, your marks and your English score, and what to do if the answer is not what you hoped.</p>`,
+    ...groups.filter(([, items]) => items.length).map(([label, items]) =>
+      section(label, `            <div class="link-grid">\n              ` +
+        items.map(p => `<a href="${p.url}">${esc(p.heading)}</a>`).join('\n              ') +
+        `\n            </div>`)),
+    reviewNote('country'),
+    ctaStrip('your own profile', 'Not sure which of these describes you?')
+  ].join('\n\n');
+
+  return renderPage({
+    title: 'Study Abroad Guides for Indian Students | By Marks, Degree and IELTS | Fly Desire Overseas',
+    description: 'Study abroad guidance by student profile — after Class 12, B.Tech, B.Com, BBA or B.Sc, with 55%, 60% or 65%, with IELTS 6.0 or PTE, and after a study gap.',
+    canonical: '/study-abroad-guides/',
+    active: 'tools',
+    breadcrumbs: [{ name: 'Home', url: '/' }, { name: 'Study Abroad Guides', url: '/study-abroad-guides/' }],
+    hero: `      <section class="page-hero hero-gradient">
+        <div class="container">
+          <span class="section-tag">Find Your Option</span>
+          <h1>Study Abroad Guides</h1>
+          <p>Start from where you actually are — your qualification, your marks, your English score.</p>
+        </div>
+      </section>`,
+    body
+  }, COUNTRIES);
+}
+
 async function write(path, html) {
   const full = join(ROOT, path, 'index.html');
   await mkdir(join(ROOT, path), { recursive: true });
@@ -261,6 +362,13 @@ console.log('wrote data/compare.json');
 await write('/compare-countries/', renderPage(comparePage(COUNTRIES), COUNTRIES));
 await write('/budget-calculator/', renderPage(budgetPage(COUNTRIES, LEVELS), COUNTRIES));
 written.push('/compare-countries/', '/budget-calculator/');
+
+await write('/study-abroad-guides/', profilesHub());
+written.push('/study-abroad-guides/');
+for (const profile of PROFILES) {
+  await write(profile.url, profilePage(profile));
+  written.push(profile.url);
+}
 
 await writeFileAt(HOW_IT_WORKS.file, simplePage({ ...HOW_IT_WORKS,
   ctaSubject: 'studying abroad', ctaHeading: 'Ready to start with step one?' }));
