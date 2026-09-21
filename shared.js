@@ -135,6 +135,7 @@ async function loadContactInfo() {
 }
 
 initDropdown('countries-btn', 'countries-nav-item');
+initDropdown('tools-btn', 'tools-nav-item');
 initDropdown('stories-btn', 'stories-nav-item');
 loadCountries();
 loadContactInfo();

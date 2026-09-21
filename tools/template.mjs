@@ -34,6 +34,15 @@ export function nav(active, countries) {
             </div>
           </div>
           ${link('/courses/', 'Courses', 'courses')}
+          <div class="nav-item" id="tools-nav-item">
+            <button class="nav-link nav-dropdown-btn${active === 'tools' ? ' active' : ''}" id="tools-btn" aria-haspopup="true" aria-expanded="false">Find Your Option ▾</button>
+            <div class="nav-dropdown" id="tools-dropdown" role="menu">
+              <a class="nav-dropdown-link" href="/check-my-profile/">Check My Profile</a>
+              <a class="nav-dropdown-link" href="/compare-countries/">Compare Countries</a>
+              <a class="nav-dropdown-link" href="/budget-calculator/">Budget Calculator</a>
+              <a class="nav-dropdown-link" href="/study-abroad-guides/">Study Abroad Guides</a>
+            </div>
+          </div>
           ${link('/how-it-works.html', 'How It Works', 'how')}
           <div class="nav-item" id="stories-nav-item">
             <button class="nav-link nav-dropdown-btn${active === 'stories' ? ' active' : ''}" id="stories-btn" aria-haspopup="true" aria-expanded="false">Stories ▾</button>
@@ -67,6 +76,8 @@ export function footer() {
         <div>
           <h4>Quick Links</h4>
           <a href="/check-my-profile/">Check My Profile</a>
+          <a href="/compare-countries/">Compare Countries</a>
+          <a href="/budget-calculator/">Budget Calculator</a>
           <a href="/courses/">Courses</a>
           <a href="/how-it-works.html">How It Works</a>
           <a href="/about.html">About Us</a>
@@ -220,13 +231,13 @@ ${headerActions()}
 ${page.hero}
 
       <section class="section">
-        <div class="container" style="max-width:880px;">
+        <div class="container" style="max-width:${page.maxWidth || '880px'};">
           <nav class="breadcrumbs" aria-label="Breadcrumb">
             ${page.breadcrumbs.map((b, i) => i === page.breadcrumbs.length - 1
               ? `<span aria-current="page">${esc(b.name)}</span>`
               : `<a href="${b.url}">${esc(b.name)}</a>`).join(' <span class="crumb-sep">/</span> ')}
           </nav>
-          <div class="country-content">
+          <div class="${page.bare ? 'tool-content' : 'country-content'}">
 ${page.body}
           </div>
         </div>

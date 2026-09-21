@@ -129,7 +129,18 @@
       .admin-header h1, .user-email { display: none; }
       .date-fields { grid-template-columns: 1fr; }
     }
-  </style>
+  
+  .cost-in {
+    width: 88px;
+    padding: 6px 8px;
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 12px;
+    text-align: right;
+  }
+  .cost-in:disabled { background: #f4f5f7; color: #9aa1ab; }
+</style>
 </head>
 <body>
 
@@ -175,6 +186,7 @@
     <button class="tab-btn" data-tab="stories">Success Stories</button>
     <button class="tab-btn" data-tab="countries">Destinations</button>
     <button class="tab-btn" data-tab="updates">Updates</button>
+    <button class="tab-btn" data-tab="costs">Costs</button>
     <button class="tab-btn" data-tab="settings">Settings</button>
   </nav>
 
@@ -494,6 +506,35 @@
     </div>
   </div>
 
+  <!-- COST BANDS (budget calculator) -->
+  <div class="tab-content" id="tab-costs">
+    <div class="toolbar">
+      <h2>Budget Calculator Figures</h2>
+      <button class="btn btn-outline btn-sm" id="reset-costs-btn">Reset to published figures</button>
+    </div>
+    <p style="color:var(--text-muted);font-size:0.85rem;max-width:760px;margin-bottom:16px;">
+      These drive the public budget calculator. Amounts are per year in each destination's own
+      currency. Leave a field blank to keep the published figure. The review date is shown to
+      students, so update it whenever you change a number.
+    </p>
+    <div class="settings-row" style="max-width:420px;margin-bottom:18px;">
+      <div class="field">
+        <label>Figures last reviewed</label>
+        <input id="costs-reviewed" placeholder="e.g. 21 September 2026" />
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Destination</th><th>Level</th><th>Tuition low</th><th>Tuition high</th><th>Living low</th><th>Living high</th><th>Insurance</th><th>Application</th><th>Visa</th><th>Travel</th></tr></thead>
+        <tbody id="costs-tbody"><tr><td colspan="10" class="loading-row">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <div style="margin-top:20px;display:flex;gap:10px;align-items:center;">
+      <button class="btn btn-primary" id="save-costs-btn">Save Figures</button>
+      <span id="costs-saved-msg" style="color:green;font-size:0.85rem;display:none;">Saved. The calculator updates immediately.</span>
+    </div>
+  </div>
+
   <!-- SETTINGS -->
   <div class="tab-content" id="tab-settings">
     <div class="toolbar">
@@ -657,7 +698,7 @@ onAuthStateChanged(auth, async (user) => {
   document.getElementById('user-email').textContent = user.email;
   showScreen('admin');
   initFilePickers();
-  initLeads(); initProfiles(); loadTestimonials(); loadVideos(); loadStories(); loadCountries(); loadUpdates(); loadSettings();
+  initLeads(); initProfiles(); loadTestimonials(); loadVideos(); loadStories(); loadCountries(); loadUpdates(); loadCosts(); loadSettings();
 });
 
 // ── Tabs ──
@@ -1273,6 +1314,108 @@ document.getElementById('add-update-btn').onclick = async () => {
     await loadUpdates();
   } catch (e) { alert('Error: ' + e.message); }
   finally { btn.disabled = false; btn.textContent = 'Add Update'; }
+};
+
+// ══════════ BUDGET CALCULATOR FIGURES ══════════
+// The published defaults live in the repository (tools/content/compare.mjs) and are
+// served as /data/compare.json. Saving here writes an override document that the
+// calculator prefers, so staff can correct a figure without a developer.
+let publishedCosts = null, costOverride = {};
+
+async function loadCosts() {
+  const tbody = document.getElementById('costs-tbody');
+  try {
+    const file = await (await fetch('/data/compare.json')).json();
+    publishedCosts = file.compare;
+    document.getElementById('costs-reviewed').placeholder = file.reviewed;
+
+    try {
+      const snap = await getDoc(doc(db, 'cost_bands', 'current'));
+      if (snap.exists()) {
+        const d = snap.data();
+        costOverride = d.compare || {};
+        if (d.reviewed) document.getElementById('costs-reviewed').value = d.reviewed;
+      }
+    } catch (_) {}
+
+    const levels = file.levels;
+    const rows = [];
+    for (const [slug, meta] of Object.entries(file.countries)) {
+      const base = publishedCosts[slug].costs;
+      const over = costOverride[slug]?.costs || {};
+      for (const lvl of levels) {
+        if (!base.tuition[lvl.key]) continue;
+        const t = over.tuition?.[lvl.key] || base.tuition[lvl.key];
+        const living = over.living || base.living;
+        const first = lvl === levels.find(l => base.tuition[l.key]);
+        rows.push(`
+          <tr data-slug="${esc(slug)}" data-level="${esc(lvl.key)}">
+            <td>${first ? `<strong>${esc(meta.name)}</strong>` : ''}</td>
+            <td>${esc(lvl.label)}</td>
+            <td><input class="cost-in" data-k="tuition-lo" value="${t[0]}" /></td>
+            <td><input class="cost-in" data-k="tuition-hi" value="${t[1]}" /></td>
+            <td><input class="cost-in" data-k="living-lo" value="${living[0]}" ${first ? '' : 'disabled'} /></td>
+            <td><input class="cost-in" data-k="living-hi" value="${living[1]}" ${first ? '' : 'disabled'} /></td>
+            <td><input class="cost-in" data-k="insurance" value="${over.insurance ?? base.insurance}" ${first ? '' : 'disabled'} /></td>
+            <td><input class="cost-in" data-k="application" value="${over.application ?? base.application}" ${first ? '' : 'disabled'} /></td>
+            <td><input class="cost-in" data-k="visa" value="${over.visa ?? base.visa}" ${first ? '' : 'disabled'} /></td>
+            <td><input class="cost-in" data-k="travel" value="${over.travel ?? base.travel}" ${first ? '' : 'disabled'} /></td>
+          </tr>`);
+      }
+    }
+    tbody.innerHTML = rows.join('');
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="10" class="empty-row">Could not load the published figures.</td></tr>';
+  }
+}
+
+document.getElementById('save-costs-btn').onclick = async () => {
+  const btn = document.getElementById('save-costs-btn');
+  const num = el => { const n = Number(String(el.value).replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? n : 0; };
+  const compare = {};
+  document.querySelectorAll('#costs-tbody tr').forEach(tr => {
+    const { slug, level } = tr.dataset;
+    const get = k => tr.querySelector(`[data-k="${k}"]`);
+    compare[slug] = compare[slug] || { costs: { tuition: {} } };
+    const c = compare[slug].costs;
+    c.tuition[level] = [num(get('tuition-lo')), num(get('tuition-hi'))];
+    if (!get('living-lo').disabled) {
+      c.living = [num(get('living-lo')), num(get('living-hi'))];
+      c.insurance = num(get('insurance'));
+      c.application = num(get('application'));
+      c.visa = num(get('visa'));
+      c.travel = num(get('travel'));
+    }
+  });
+
+  const bad = Object.entries(compare).find(([, v]) =>
+    Object.values(v.costs.tuition).some(([lo, hi]) => lo > hi) ||
+    (v.costs.living && v.costs.living[0] > v.costs.living[1]));
+  if (bad) { alert(`Check ${bad[0]}: a "low" figure is higher than its "high" figure.`); return; }
+
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    await setDoc(doc(db, 'cost_bands', 'current'), {
+      compare,
+      reviewed: document.getElementById('costs-reviewed').value.trim()
+        || document.getElementById('costs-reviewed').placeholder,
+      updated_at: serverTimestamp()
+    });
+    const msg = document.getElementById('costs-saved-msg');
+    msg.style.display = 'inline';
+    setTimeout(() => msg.style.display = 'none', 3000);
+  } catch (e) { alert('Could not save: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Save Figures'; }
+};
+
+document.getElementById('reset-costs-btn').onclick = async () => {
+  if (!confirm('Discard your saved figures and go back to the ones published with the website?')) return;
+  try {
+    await deleteDoc(doc(db, 'cost_bands', 'current'));
+    costOverride = {};
+    document.getElementById('costs-reviewed').value = '';
+    await loadCosts();
+  } catch (e) { alert('Could not reset: ' + e.message); }
 };
 
 // ══════════ SETTINGS ══════════

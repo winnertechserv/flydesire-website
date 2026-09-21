@@ -20,6 +20,8 @@ import c3 from './content/countries-3.mjs';
 import c4 from './content/countries-4.mjs';
 import { CATEGORIES, COURSES } from './content/courses.mjs';
 import { HOW_IT_WORKS, UPDATES, LEGAL } from './content/pages.mjs';
+import { COMPARE, LEVELS, REVIEWED } from './content/compare.mjs';
+import { comparePage, budgetPage } from './tools-pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LAST_REVIEWED = '18 September 2026';
@@ -244,6 +246,21 @@ for (const course of COURSES) {
   await write(course.url, coursePage(course));
   written.push(course.url);
 }
+
+// Data behind the comparison tool and the calculator, written once for both.
+await mkdir(join(ROOT, 'data'), { recursive: true });
+await writeFile(join(ROOT, 'data', 'compare.json'), JSON.stringify({
+  reviewed: REVIEWED,
+  levels: LEVELS,
+  compare: COMPARE,
+  countries: Object.fromEntries(COUNTRIES.map(c =>
+    [c.slug, { name: c.name, url: c.url, flag: c.flag }]))
+}, null, 1));
+console.log('wrote data/compare.json');
+
+await write('/compare-countries/', renderPage(comparePage(COUNTRIES), COUNTRIES));
+await write('/budget-calculator/', renderPage(budgetPage(COUNTRIES, LEVELS), COUNTRIES));
+written.push('/compare-countries/', '/budget-calculator/');
 
 await writeFileAt(HOW_IT_WORKS.file, simplePage({ ...HOW_IT_WORKS,
   ctaSubject: 'studying abroad', ctaHeading: 'Ready to start with step one?' }));

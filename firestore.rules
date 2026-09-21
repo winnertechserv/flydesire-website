@@ -36,6 +36,13 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Public read (the budget calculator reads the administrator's overrides);
+    // admin write
+    match /cost_bands/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     // Public read; admin write
     match /updates/{doc} {
       allow read: if true;
