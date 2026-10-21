@@ -426,9 +426,11 @@ const STATIC_PAGES = [
   '/how-it-works.html', '/success-stories.html', '/testimonials.html', '/updates.html',
   '/privacy-policy.html', '/terms.html', '/disclaimer.html'
 ];
-const today = new Date().toISOString().slice(0, 10);
+// lastmod tracks the content review date, not the build date: rebuilding without
+// changing anything should not tell search engines every page just changed.
+const lastmod = new Date(LAST_REVIEWED).toISOString().slice(0, 10);
 const urls = [...STATIC_PAGES, ...written]
-  .map(u => `  <url>\n    <loc>${SITE.origin}${u}</loc>\n    <lastmod>${today}</lastmod>\n  </url>`)
+  .map(u => `  <url>\n    <loc>${SITE.origin}${u}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </url>`)
   .join('\n');
 await writeFile(join(ROOT, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
