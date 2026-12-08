@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /country.html
+
+Sitemap: https://flydesire.com/sitemap.xml

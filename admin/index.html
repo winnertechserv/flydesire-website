@@ -1,0 +1,1534 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel | Fly Desire Overseas</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="/assets/fly-desire-logo-v3.svg" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f1f5f9; --surface: #fff; --header-bg: #1e3a5f;
+      --accent: #2563eb; --accent-h: #1d4ed8;
+      --success: #16a34a; --danger: #dc2626; --warning: #d97706;
+      --text: #1e293b; --muted: #64748b; --border: #e2e8f0;
+      --unread: #eff6ff; --radius: 8px;
+      --shadow: 0 1px 3px rgba(0,0,0,.1);
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; min-height: 100vh; }
+
+    /* Auth */
+    #login-screen, #denied-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .auth-card { background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); padding: 48px 40px; text-align: center; max-width: 380px; width: 90%; }
+    .auth-card img { height: 56px; margin-bottom: 24px; }
+    .auth-card h1 { font-size: 22px; margin-bottom: 6px; }
+    .auth-card p { color: var(--muted); margin-bottom: 28px; font-size: 13px; }
+    #auth-error { color: var(--danger); font-size: 13px; margin-top: 12px; min-height: 18px; }
+
+    /* Shell */
+    #admin-panel { display: none; flex-direction: column; min-height: 100vh; }
+    #admin-panel.visible { display: flex; }
+    .admin-header { background: var(--header-bg); color: #fff; padding: 0 24px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .admin-header-left { display: flex; align-items: center; gap: 12px; }
+    .admin-header img { height: 32px; filter: brightness(0) invert(1); }
+    .admin-header h1 { font-size: 16px; font-weight: 600; }
+    .admin-header-right { display: flex; align-items: center; gap: 12px; }
+    .user-email { font-size: 12px; opacity: .75; }
+    .btn-signout { background: rgba(255,255,255,.15); color: #fff; border: none; font-size: 12px; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+    .btn-signout:hover { background: rgba(255,255,255,.25); }
+
+    /* Tabs */
+    .tab-bar { background: var(--surface); border-bottom: 1px solid var(--border); display: flex; padding: 0 24px; overflow-x: auto; }
+    .tab-btn { background: none; border: none; cursor: pointer; padding: 14px 18px; font-size: 13px; font-weight: 500; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; display: flex; align-items: center; gap: 6px; transition: color .15s, border-color .15s; }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-badge { background: var(--danger); color: #fff; font-size: 10px; font-weight: 700; border-radius: 999px; padding: 1px 6px; min-width: 18px; text-align: center; }
+
+    /* Content */
+    .tab-content { display: none; padding: 24px; flex: 1; }
+    .tab-content.active { display: block; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+    .toolbar h2 { font-size: 16px; font-weight: 600; }
+
+    /* Table */
+    .table-wrap { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #f8fafc; text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr.unread { background: var(--unread); }
+    .empty-row td { text-align: center; padding: 40px; color: var(--muted); }
+    .loading-row td { text-align: center; padding: 40px; color: var(--muted); }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: background .15s, opacity .15s; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-h); }
+    .btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { background: var(--bg); }
+    .btn-danger { background: transparent; color: var(--danger); border-color: #fca5a5; }
+    .btn-danger:hover:not(:disabled) { background: #fef2f2; }
+    .btn-sm { padding: 4px 10px; font-size: 12px; }
+    .btn-google { background: #fff; color: var(--text); border: 1px solid var(--border); width: 100%; justify-content: center; padding: 11px 16px; font-size: 14px; border-radius: 8px; box-shadow: var(--shadow); }
+    .btn-google:hover { background: #f8fafc; }
+
+    /* Toggle */
+    .toggle { position: relative; display: inline-block; width: 36px; height: 20px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider { position: absolute; cursor: pointer; inset: 0; background: #cbd5e1; border-radius: 20px; transition: background .2s; }
+    .toggle-slider::before { content: ''; position: absolute; width: 14px; height: 14px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: transform .2s; }
+    .toggle input:checked + .toggle-slider { background: var(--success); }
+    .toggle input:checked + .toggle-slider::before { transform: translateX(16px); }
+
+    /* Badges */
+    .badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+    .badge-green { background: #dcfce7; color: #15803d; }
+    .badge-blue { background: #dbeafe; color: #1d4ed8; }
+
+    /* Add forms */
+    .add-form { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 20px; margin-bottom: 16px; display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+    .add-form .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 150px; }
+    .add-form label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .add-form input, .add-form textarea, .add-form select { border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; font-size: 13px; width: 100%; font-family: inherit; }
+    .add-form input:focus, .add-form textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+    .add-form textarea { resize: vertical; min-height: 72px; }
+
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 200; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--surface); border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.2); width: 90%; max-width: 560px; max-height: 92vh; overflow-y: auto; }
+    .modal-header { padding: 20px 24px 0; display: flex; align-items: center; justify-content: space-between; }
+    .modal-header h3 { font-size: 16px; font-weight: 600; }
+    .modal-close { background: none; border: none; cursor: pointer; font-size: 20px; color: var(--muted); padding: 4px; }
+    .modal-body { padding: 20px 24px; }
+    .modal-footer { padding: 0 24px 20px; display: flex; justify-content: flex-end; gap: 8px; }
+    .detail-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .detail-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; min-width: 90px; padding-top: 1px; }
+    .detail-value { font-size: 13px; flex: 1; }
+    .detail-message { background: #f8fafc; border-radius: 6px; padding: 10px 12px; font-size: 13px; line-height: 1.5; margin-top: 4px; }
+    .date-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 4px; }
+    .date-fields .field { display: flex; flex-direction: column; gap: 5px; }
+    .date-fields label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .date-fields input { border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; font-size: 13px; }
+    .date-fields input:focus { border-color: var(--accent); outline: none; }
+    .date-hint { font-size: 12px; color: var(--muted); margin-top: 10px; }
+    .content-textarea { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; font-size: 13px; font-family: inherit; resize: vertical; min-height: 320px; line-height: 1.6; }
+    .content-textarea:focus { border-color: var(--accent); outline: none; }
+    .content-hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .thumb { width: 48px; height: 36px; object-fit: cover; border-radius: 4px; background: var(--bg); }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: var(--bg); }
+    .modal-field { margin-bottom: 14px; }
+    .modal-field label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 5px; }
+    .modal-field input, .modal-field textarea { width: 100%; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 13px; font-family: inherit; }
+    .modal-field input:focus, .modal-field textarea:focus { border-color: var(--accent); outline: none; }
+    @media (max-width: 600px) {
+      .tab-btn { padding: 12px 12px; font-size: 12px; }
+      .tab-content { padding: 16px; }
+      .admin-header h1, .user-email { display: none; }
+      .date-fields { grid-template-columns: 1fr; }
+    }
+  
+  .cost-in {
+    width: 88px;
+    padding: 6px 8px;
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 12px;
+    text-align: right;
+  }
+  .cost-in:disabled { background: #f4f5f7; color: #9aa1ab; }
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="auth-card">
+    <img src="/assets/fly-desire-logo-v3.svg" alt="Fly Desire" />
+    <h1>Admin Panel</h1>
+    <p>Sign in with your authorised Google account.</p>
+    <button class="btn btn-google" id="google-signin-btn">
+      <svg width="18" height="18" viewBox="0 0 18 18"><path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" fill="#4285F4"/><path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z" fill="#34A853"/><path d="M3.964 10.707A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.707V4.961H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.039l3.007-2.332z" fill="#FBBC05"/><path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.961L3.964 6.293C4.672 4.166 6.656 3.58 9 3.58z" fill="#EA4335"/></svg>
+      Sign in with Google
+    </button>
+    <p id="auth-error"></p>
+  </div>
+</div>
+
+<div id="denied-screen" style="display:none;">
+  <div class="auth-card">
+    <img src="/assets/fly-desire-logo-v3.svg" alt="Fly Desire" />
+    <h1>Access Denied</h1>
+    <p id="denied-msg">Your account is not authorised.</p>
+    <button class="btn btn-outline" id="denied-signout-btn" style="margin-top:8px;width:100%;justify-content:center;">Sign out</button>
+  </div>
+</div>
+
+<div id="admin-panel">
+  <header class="admin-header">
+    <div class="admin-header-left">
+      <img src="/assets/fly-desire-logo-v3.svg" alt="Fly Desire" />
+      <h1>Admin Panel</h1>
+    </div>
+    <div class="admin-header-right">
+      <span class="user-email" id="user-email"></span>
+      <button class="btn-signout" id="signout-btn">Sign out</button>
+    </div>
+  </header>
+
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-tab="leads">Leads <span class="tab-badge" id="unread-badge" style="display:none;"></span></button>
+    <button class="tab-btn" data-tab="profiles">Profiles <span class="tab-badge" id="profiles-badge" style="display:none;"></span></button>
+    <button class="tab-btn" data-tab="testimonials">Testimonials</button>
+    <button class="tab-btn" data-tab="videos">YouTube Videos</button>
+    <button class="tab-btn" data-tab="stories">Success Stories</button>
+    <button class="tab-btn" data-tab="countries">Destinations</button>
+    <button class="tab-btn" data-tab="updates">Updates</button>
+    <button class="tab-btn" data-tab="costs">Costs</button>
+    <button class="tab-btn" data-tab="settings">Settings</button>
+  </nav>
+
+  <!-- LEADS -->
+  <div class="tab-content active" id="tab-leads">
+    <div class="toolbar"><h2>Enquiry Leads</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Destination</th><th>Source</th><th>Received</th><th>Status</th><th></th></tr></thead>
+        <tbody id="leads-tbody"><tr><td colspan="8" class="loading-row">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PROFILES -->
+  <div class="tab-content" id="tab-profiles">
+    <div class="toolbar">
+      <h2>Profile Assessments</h2>
+      <button class="btn btn-outline btn-sm" id="export-profiles-btn">Export CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Mobile</th><th>Preferred Country</th><th>Qualification</th><th>Source</th><th>Received</th><th>Status</th><th></th></tr></thead>
+        <tbody id="profiles-tbody"><tr><td colspan="8" class="loading-row">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <div class="tab-content" id="tab-testimonials">
+    <div class="toolbar"><h2>Testimonials</h2></div>
+    <div class="add-form">
+      <div class="field"><label>Name</label><input id="t-name" placeholder="e.g. Rahul Sharma" /></div>
+      <div class="field"><label>Program</label><input id="t-program" placeholder="e.g. Masters Student" /></div>
+      <div class="field"><label>University</label><input id="t-university" placeholder="e.g. University of Melbourne" /></div>
+      <div class="field" style="flex:2;min-width:220px;"><label>Quote</label><textarea id="t-quote" rows="2" placeholder="Student's testimonial quote…"></textarea></div>
+      <div class="field">
+        <label>Photo</label>
+        <input type="file" id="t-image-file" accept="image/*" style="display:none;" />
+        <button type="button" class="btn btn-outline btn-sm" id="t-image-pick-btn">Choose Photo</button>
+        <span id="t-image-filename" class="upload-filename"></span>
+        <div id="t-image-preview" class="upload-preview"></div>
+      </div>
+      <button class="btn btn-primary" id="add-testimonial-btn">Add</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>Name</th><th>Program</th><th>University</th><th>Visible</th><th>Start</th><th>End</th><th></th></tr></thead>
+        <tbody id="testimonials-tbody"><tr><td colspan="8" class="loading-row">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- YOUTUBE VIDEOS -->
+  <div class="tab-content" id="tab-videos">
+    <div class="toolbar"><h2>YouTube Videos</h2></div>
+    <div class="add-form">
+      <div class="field"><label>YouTube URL</label><input id="new-video-url" type="url" placeholder="https://youtube.com/watch?v=…" /></div>
+      <div class="field"><label>Title</label><input id="new-video-title" placeholder="e.g. Priya's UK Visa Story" /></div>
+      <button class="btn btn-primary" id="add-video-btn">Add Video</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>Title</th><th>URL</th><th>Visible</th><th>Start</th><th>End</th><th></th></tr></thead>
+        <tbody id="videos-tbody"><tr><td colspan="7" class="loading-row">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SUCCESS STORIES -->
+  <div class="tab-content" id="tab-stories">
+    <div class="toolbar"><h2>Success Stories</h2></div>
+    <div class="add-form">
+      <div class="field" style="flex:2;">
+        <label>Image</label>
+        <input type="file" id="s-image-file" accept="image/*" style="display:none;" />
+        <button type="button" class="btn btn-outline btn-sm" id="s-image-pick-btn">Choose Image</button>
+        <span id="s-image-filename" class="upload-filename"></span>
+        <div id="s-image-preview" class="upload-preview"></div>
+      </div>
+      <div class="field"><label>Title</label><input id="s-title" placeholder="e.g. UK Student Visa Approved" /></div>
+      <div class="field"><label>Alt Text</label><input id="s-alt" placeholder="Short description of image" /></div>
+      <button class="btn btn-primary" id="add-story-btn">Add Story</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>Title</th><th>Visible</th><th>Start</th><th>End</th><th></th></tr></thead>
+        <tbody id="stories-tbody"><tr><td colspan="6" class="loading-row">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- COUNTRIES -->
+  <div class="tab-content" id="tab-countries">
+    <div class="toolbar">
+      <h2>Study Destinations</h2>
+      <button class="btn btn-outline btn-sm" id="seed-countries-btn" style="display:none;">Seed Default Destinations</button>
+    </div>
+    <div class="add-form">
+      <div class="field" style="flex:2;">
+        <label>Country / Destination</label>
+        <input id="c-name" list="countries-datalist" placeholder="Type to search… e.g. Germany, Schengen Area" autocomplete="off" />
+        <datalist id="countries-datalist">
+          <option value="Schengen Area"></option>
+          <option value="United Kingdom"></option>
+          <option value="United States"></option>
+          <option value="Canada"></option>
+          <option value="Australia"></option>
+          <option value="New Zealand"></option>
+          <option value="Germany"></option>
+          <option value="France"></option>
+          <option value="Netherlands"></option>
+          <option value="Ireland"></option>
+          <option value="Italy"></option>
+          <option value="Spain"></option>
+          <option value="Portugal"></option>
+          <option value="Sweden"></option>
+          <option value="Denmark"></option>
+          <option value="Norway"></option>
+          <option value="Finland"></option>
+          <option value="Switzerland"></option>
+          <option value="Austria"></option>
+          <option value="Belgium"></option>
+          <option value="Poland"></option>
+          <option value="Czech Republic"></option>
+          <option value="Hungary"></option>
+          <option value="Romania"></option>
+          <option value="Greece"></option>
+          <option value="Malta"></option>
+          <option value="Cyprus"></option>
+          <option value="Estonia"></option>
+          <option value="Latvia"></option>
+          <option value="Lithuania"></option>
+          <option value="Luxembourg"></option>
+          <option value="Slovakia"></option>
+          <option value="Slovenia"></option>
+          <option value="Croatia"></option>
+          <option value="Bulgaria"></option>
+          <option value="Japan"></option>
+          <option value="South Korea"></option>
+          <option value="Singapore"></option>
+          <option value="China"></option>
+          <option value="Hong Kong"></option>
+          <option value="Malaysia"></option>
+          <option value="Thailand"></option>
+          <option value="Philippines"></option>
+          <option value="Indonesia"></option>
+          <option value="Vietnam"></option>
+          <option value="Bangladesh"></option>
+          <option value="Sri Lanka"></option>
+          <option value="Nepal"></option>
+          <option value="Pakistan"></option>
+          <option value="UAE"></option>
+          <option value="Saudi Arabia"></option>
+          <option value="Qatar"></option>
+          <option value="Bahrain"></option>
+          <option value="Kuwait"></option>
+          <option value="Oman"></option>
+          <option value="Jordan"></option>
+          <option value="Turkey"></option>
+          <option value="Israel"></option>
+          <option value="South Africa"></option>
+          <option value="Nigeria"></option>
+          <option value="Kenya"></option>
+          <option value="Egypt"></option>
+          <option value="Morocco"></option>
+          <option value="Ghana"></option>
+          <option value="Ethiopia"></option>
+          <option value="Tanzania"></option>
+          <option value="Uganda"></option>
+          <option value="Zimbabwe"></option>
+          <option value="Zambia"></option>
+          <option value="Brazil"></option>
+          <option value="Mexico"></option>
+          <option value="Argentina"></option>
+          <option value="Colombia"></option>
+          <option value="Chile"></option>
+          <option value="Peru"></option>
+          <option value="Russia"></option>
+          <option value="Ukraine"></option>
+          <option value="Georgia"></option>
+          <option value="Armenia"></option>
+          <option value="Kazakhstan"></option>
+          <option value="Uzbekistan"></option>
+          <option value="Afghanistan"></option>
+          <option value="Albania"></option>
+          <option value="Algeria"></option>
+          <option value="Andorra"></option>
+          <option value="Angola"></option>
+          <option value="Antigua and Barbuda"></option>
+          <option value="Azerbaijan"></option>
+          <option value="Bahamas"></option>
+          <option value="Barbados"></option>
+          <option value="Belarus"></option>
+          <option value="Belize"></option>
+          <option value="Benin"></option>
+          <option value="Bhutan"></option>
+          <option value="Bolivia"></option>
+          <option value="Bosnia and Herzegovina"></option>
+          <option value="Botswana"></option>
+          <option value="Brunei"></option>
+          <option value="Burkina Faso"></option>
+          <option value="Cambodia"></option>
+          <option value="Cameroon"></option>
+          <option value="Cape Verde"></option>
+          <option value="Costa Rica"></option>
+          <option value="Cuba"></option>
+          <option value="Democratic Republic of Congo"></option>
+          <option value="Ecuador"></option>
+          <option value="El Salvador"></option>
+          <option value="Eritrea"></option>
+          <option value="Eswatini"></option>
+          <option value="Fiji"></option>
+          <option value="Gabon"></option>
+          <option value="Gambia"></option>
+          <option value="Guatemala"></option>
+          <option value="Guinea"></option>
+          <option value="Guyana"></option>
+          <option value="Haiti"></option>
+          <option value="Honduras"></option>
+          <option value="Iceland"></option>
+          <option value="Iran"></option>
+          <option value="Iraq"></option>
+          <option value="Jamaica"></option>
+          <option value="Laos"></option>
+          <option value="Lebanon"></option>
+          <option value="Lesotho"></option>
+          <option value="Liberia"></option>
+          <option value="Libya"></option>
+          <option value="Liechtenstein"></option>
+          <option value="Macao"></option>
+          <option value="Madagascar"></option>
+          <option value="Malawi"></option>
+          <option value="Maldives"></option>
+          <option value="Mali"></option>
+          <option value="Mauritania"></option>
+          <option value="Mauritius"></option>
+          <option value="Moldova"></option>
+          <option value="Monaco"></option>
+          <option value="Mongolia"></option>
+          <option value="Montenegro"></option>
+          <option value="Mozambique"></option>
+          <option value="Myanmar"></option>
+          <option value="Namibia"></option>
+          <option value="Nicaragua"></option>
+          <option value="Niger"></option>
+          <option value="North Korea"></option>
+          <option value="North Macedonia"></option>
+          <option value="Panama"></option>
+          <option value="Papua New Guinea"></option>
+          <option value="Paraguay"></option>
+          <option value="Rwanda"></option>
+          <option value="San Marino"></option>
+          <option value="Senegal"></option>
+          <option value="Serbia"></option>
+          <option value="Sierra Leone"></option>
+          <option value="Somalia"></option>
+          <option value="South Sudan"></option>
+          <option value="Sudan"></option>
+          <option value="Suriname"></option>
+          <option value="Syria"></option>
+          <option value="Taiwan"></option>
+          <option value="Tajikistan"></option>
+          <option value="Togo"></option>
+          <option value="Trinidad and Tobago"></option>
+          <option value="Tunisia"></option>
+          <option value="Turkmenistan"></option>
+          <option value="Uganda"></option>
+          <option value="Uruguay"></option>
+          <option value="Vatican City"></option>
+          <option value="Venezuela"></option>
+          <option value="Yemen"></option>
+          <option value="Africa"></option>
+          <option value="Asia"></option>
+          <option value="Europe"></option>
+          <option value="North America"></option>
+          <option value="South America"></option>
+          <option value="Oceania"></option>
+          <option value="Middle East"></option>
+          <option value="Southeast Asia"></option>
+          <option value="East Africa"></option>
+          <option value="West Africa"></option>
+        </datalist>
+      </div>
+      <div class="field">
+        <label>Flag Image</label>
+        <input type="file" id="c-flag-file" accept="image/*" style="display:none;" />
+        <button type="button" class="btn btn-outline btn-sm" id="c-flag-pick-btn">Choose Flag</button>
+        <span id="c-flag-filename" class="upload-filename"></span>
+        <div id="c-flag-preview" class="upload-preview"></div>
+      </div>
+      <button class="btn btn-primary" id="add-country-btn">Add Country</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Flag</th><th>Name</th><th>Visible</th><th>Start</th><th>End</th><th></th></tr></thead>
+        <tbody id="countries-tbody"><tr><td colspan="6" class="loading-row">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- STUDY ABROAD UPDATES -->
+  <div class="tab-content" id="tab-updates">
+    <div class="toolbar"><h2>Study Abroad Updates</h2></div>
+    <div class="add-form">
+      <div class="field"><label>Date</label><input id="u-date" type="date" /></div>
+      <div class="field" style="flex:2;min-width:220px;"><label>Title</label><input id="u-title" placeholder="e.g. UK January intake deadlines announced" /></div>
+      <div class="field" style="flex:2;min-width:220px;"><label>Summary</label><textarea id="u-summary" rows="2" placeholder="One or two sentences students can act on"></textarea></div>
+      <div class="field"><label>Source Link (optional)</label><input id="u-link" type="url" placeholder="https://" /></div>
+      <button class="btn btn-primary" id="add-update-btn">Add Update</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Title</th><th>Visible</th><th>Start</th><th>End</th><th></th></tr></thead>
+        <tbody id="updates-tbody"><tr><td colspan="6" class="loading-row">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- COST BANDS (budget calculator) -->
+  <div class="tab-content" id="tab-costs">
+    <div class="toolbar">
+      <h2>Budget Calculator Figures</h2>
+      <button class="btn btn-outline btn-sm" id="reset-costs-btn">Reset to published figures</button>
+    </div>
+    <p style="color:var(--text-muted);font-size:0.85rem;max-width:760px;margin-bottom:16px;">
+      These drive the public budget calculator. Amounts are per year in each destination's own
+      currency. Leave a field blank to keep the published figure. The review date is shown to
+      students, so update it whenever you change a number.
+    </p>
+    <div class="settings-row" style="max-width:420px;margin-bottom:18px;">
+      <div class="field">
+        <label>Figures last reviewed</label>
+        <input id="costs-reviewed" placeholder="e.g. 21 September 2026" />
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Destination</th><th>Level</th><th>Tuition low</th><th>Tuition high</th><th>Living low</th><th>Living high</th><th>Insurance</th><th>Application</th><th>Visa</th><th>Travel</th></tr></thead>
+        <tbody id="costs-tbody"><tr><td colspan="10" class="loading-row">Loading…</td></tr></tbody>
+      </table>
+    </div>
+    <div style="margin-top:20px;display:flex;gap:10px;align-items:center;">
+      <button class="btn btn-primary" id="save-costs-btn">Save Figures</button>
+      <span id="costs-saved-msg" style="color:green;font-size:0.85rem;display:none;">Saved. The calculator updates immediately.</span>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="tab-content" id="tab-settings">
+    <div class="toolbar">
+      <h2>Contact Information</h2>
+      <button class="btn btn-outline btn-sm" id="seed-contact-btn" style="display:none;">Seed Defaults</button>
+    </div>
+    <div class="settings-form">
+      <div class="settings-row">
+        <div class="field">
+          <label>Phone Number (digits only, for links)</label>
+          <input id="cfg-phone" placeholder="918826947257" />
+          <small style="color:var(--text-muted);font-size:0.75rem;">Used in tel: and wa.me links. Include country code, no + or spaces.</small>
+        </div>
+        <div class="field">
+          <label>Phone Display Text</label>
+          <input id="cfg-phone-display" placeholder="+91 88269 47257" />
+        </div>
+      </div>
+      <div class="settings-row">
+        <div class="field">
+          <label>Email Address</label>
+          <input id="cfg-email" type="email" placeholder="admissions@flydesire.com" />
+        </div>
+        <div class="field">
+          <label>Office Hours</label>
+          <input id="cfg-hours" placeholder="Mon–Sat: 10AM–7PM, Sun: By Appointment" />
+        </div>
+      </div>
+      <div class="field">
+        <label>WhatsApp Pre-filled Message</label>
+        <input id="cfg-wa-text" placeholder="Hello! I'm interested in overseas education consultation." />
+      </div>
+      <div class="settings-offices-wrap">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <h3 style="margin:0;font-size:1rem;">Offices</h3>
+          <button class="btn btn-outline btn-sm" id="add-office-btn">+ Add Office</button>
+        </div>
+        <div id="offices-list"></div>
+      </div>
+      <div style="margin-top:20px;display:flex;gap:10px;align-items:center;">
+        <button class="btn btn-primary" id="save-contact-btn">Save All</button>
+        <span id="settings-saved-msg" style="color:green;font-size:0.85rem;display:none;">Saved successfully.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lead Modal -->
+<div class="modal-overlay" id="lead-modal-overlay">
+  <div class="modal">
+    <div class="modal-header"><h3>Enquiry Details</h3><button class="modal-close" id="lead-modal-close">&#x2715;</button></div>
+    <div class="modal-body" id="lead-modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="lead-close-btn">Close</button>
+      <button class="btn btn-primary" id="lead-read-btn">Mark as Read</button>
+    </div>
+  </div>
+</div>
+
+<!-- Profile Modal -->
+<div class="modal-overlay" id="profile-modal-overlay">
+  <div class="modal" style="max-width:720px;">
+    <div class="modal-header"><h3>Profile Assessment</h3><button class="modal-close" id="profile-modal-close">&#x2715;</button></div>
+    <div class="modal-body" id="profile-modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="profile-close-btn">Close</button>
+      <button class="btn btn-outline" id="profile-read-btn">Mark as Read</button>
+      <button class="btn btn-primary" id="profile-save-btn">Save Status</button>
+    </div>
+  </div>
+</div>
+
+<!-- Date Range Modal -->
+<div class="modal-overlay" id="date-modal-overlay">
+  <div class="modal">
+    <div class="modal-header"><h3 id="date-modal-title">Set Date Range</h3><button class="modal-close" id="date-modal-close">&#x2715;</button></div>
+    <div class="modal-body">
+      <div class="date-fields">
+        <div class="field"><label>Start Date (optional)</label><input type="date" id="date-start" /></div>
+        <div class="field"><label>End Date (optional)</label><input type="date" id="date-end" /></div>
+      </div>
+      <p class="date-hint">Leave blank to always show. If set, item only appears within the date range.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline btn-danger" id="date-clear-btn">Clear Dates</button>
+      <button class="btn btn-outline" id="date-cancel-btn">Cancel</button>
+      <button class="btn btn-primary" id="date-save-btn">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Country Content Modal -->
+<div class="modal-overlay" id="content-modal-overlay">
+  <div class="modal" style="max-width:700px;">
+    <div class="modal-header"><h3 id="content-modal-title">Edit Destination</h3><button class="modal-close" id="content-modal-close">&#x2715;</button></div>
+    <div class="modal-body">
+      <div class="modal-field"><label>Country Name</label><input type="text" id="content-name" /></div>
+      <div class="modal-field">
+        <label>Flag Image</label>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;">
+          <img id="content-flag-preview" style="width:64px;height:44px;object-fit:cover;border-radius:4px;display:none;" alt="flag" />
+          <input type="file" id="content-flag-file" accept="image/*" style="display:none;" />
+          <button type="button" class="btn btn-outline btn-sm" id="content-flag-pick-btn">Change Flag</button>
+          <span id="content-flag-filename" class="upload-filename"></span>
+        </div>
+      </div>
+      <div class="modal-field">
+        <label>Page Address</label>
+        <input type="text" id="content-url" placeholder="/study-in-australia/" />
+        <p class="content-hint">The destination page is a file in the website repository. This panel controls the menu entry — its name, flag, order and visibility. To change the page's wording, edit the content file and republish the site.</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="content-cancel-btn">Cancel</button>
+      <button class="btn btn-primary" id="content-save-btn">Save</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { db, esc } from '/firebase-config.js';
+import { auth, googleProvider as provider } from '/auth-config.js';
+import {
+  collection, doc, getDocs, addDoc, updateDoc, deleteDoc,
+  onSnapshot, query, orderBy, serverTimestamp, getDoc, setDoc
+} from 'https://www.gstatic.com/firebasejs/11.7.1/firebase-firestore.js';
+import {
+  signInWithPopup, signOut, onAuthStateChanged
+} from 'https://www.gstatic.com/firebasejs/11.7.1/firebase-auth.js';
+
+// ── Screens ──
+const loginScreen  = document.getElementById('login-screen');
+const deniedScreen = document.getElementById('denied-screen');
+const adminPanel   = document.getElementById('admin-panel');
+function showScreen(name) {
+  loginScreen.style.display  = name === 'login'  ? 'flex' : 'none';
+  deniedScreen.style.display = name === 'denied' ? 'flex' : 'none';
+  adminPanel.classList.toggle('visible', name === 'admin');
+}
+
+// ── Auth ──
+document.getElementById('google-signin-btn').onclick = async () => {
+  document.getElementById('auth-error').textContent = '';
+  try { await signInWithPopup(auth, provider); }
+  catch (e) { document.getElementById('auth-error').textContent = e.code === 'auth/popup-closed-by-user' ? 'Cancelled.' : 'Sign-in failed.'; }
+};
+document.getElementById('signout-btn').onclick = () => signOut(auth);
+document.getElementById('denied-signout-btn').onclick = () => signOut(auth);
+
+let unsubLeads = null;
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { showScreen('login'); if (unsubLeads) { unsubLeads(); unsubLeads = null; } if (unsubProfiles) { unsubProfiles(); unsubProfiles = null; } return; }
+  try {
+    const cfg = await getDoc(doc(db, 'admin_config', 'settings'));
+    const allowed = cfg.exists() ? (cfg.data().allowed_admins || []) : [];
+    if (!allowed.includes(user.email)) {
+      document.getElementById('denied-msg').textContent = `${user.email} is not authorised.`;
+      showScreen('denied'); return;
+    }
+  } catch { showScreen('denied'); return; }
+  document.getElementById('user-email').textContent = user.email;
+  showScreen('admin');
+  initFilePickers();
+  initLeads(); initProfiles(); loadTestimonials(); loadVideos(); loadStories(); loadCountries(); loadUpdates(); loadCosts(); loadSettings();
+});
+
+// ── Tabs ──
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  };
+});
+
+// ── Helpers ──
+const fmt = ts => { if (!ts) return '—'; const d = ts.toDate ? ts.toDate() : new Date(ts); return d.toLocaleDateString('en-IN', {day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}); };
+const fmtD = s => s || '—';
+const ytId = url => { if (!url) return null; const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/); return m ? m[1] : null; };
+const slug = name => name.toLowerCase().trim()
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')   // keep accented names usable: Côte -> cote
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-+|-+$/g, '');
+
+/** The public country page is looked up by slug, so it must be non-empty and unique. */
+async function assertSlugFree(value, ignoreId) {
+  if (!value) throw new Error('That name does not produce a usable web address. Please use Latin letters or numbers.');
+  const taken = (await getDocs(collection(db, 'countries')))
+    .docs.some(d => d.id !== ignoreId && d.data().slug === value);
+  if (taken) throw new Error(`Another country already uses the address "${value}".`);
+}
+
+/**
+ * Fetch a collection and sort by `order` on the client. A Firestore `orderBy` query
+ * silently drops documents that lack the ordered field, which would make a doc added
+ * outside this panel invisible here and on the site.
+ */
+async function getOrdered(name) {
+  const snap = await getDocs(collection(db, name));
+  return snap.docs
+    .map(d => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER));
+}
+
+/** Next free `order` value. Collection size is wrong here: it repeats after a delete. */
+async function nextOrder(name) {
+  const items = await getOrdered(name);
+  return items.reduce((max, i) => Math.max(max, typeof i.order === 'number' ? i.order : 0), 0) + 1;
+}
+
+async function toggleRow(cb) {
+  const { col, id } = cb.dataset;
+  const checked = cb.checked;
+  cb.disabled = true;
+  try {
+    await updateDoc(doc(db, col, id), { enabled: checked });
+  } catch (e) {
+    cb.checked = !checked;               // the write failed: do not leave the UI lying
+    alert('Could not update visibility: ' + e.message);
+  } finally {
+    cb.disabled = false;
+  }
+}
+
+/** Up/down buttons; swaps this row's `order` with its neighbour's. */
+function reorderHtml(i, total) {
+  return `<button class="btn btn-outline btn-sm move-btn" data-dir="-1" data-i="${i}" ${i === 0 ? 'disabled' : ''} title="Move up">↑</button>
+          <button class="btn btn-outline btn-sm move-btn" data-dir="1" data-i="${i}" ${i === total - 1 ? 'disabled' : ''} title="Move down">↓</button>`;
+}
+function bindReorder(tbody, items, col, reloadFn) {
+  tbody.querySelectorAll('.move-btn').forEach(b => {
+    b.onclick = async () => {
+      const i = Number(b.dataset.i), j = i + Number(b.dataset.dir);
+      if (j < 0 || j >= items.length) return;
+      b.disabled = true;
+      try {
+        // Normalise as we go, so rows that never had a usable `order` get one.
+        await updateDoc(doc(db, col, items[i].id), { order: j + 1 });
+        await updateDoc(doc(db, col, items[j].id), { order: i + 1 });
+        await reloadFn();
+      } catch (e) {
+        alert('Could not reorder: ' + e.message);
+        b.disabled = false;
+      }
+    };
+  });
+}
+
+// ── Cloudinary upload ──
+const CLD_CLOUD = 'dqjwlqdlo';
+const CLD_PRESET = 'flydesire_uploads';
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+async function uploadToCloudinary(file) {
+  if (!/^image\//.test(file.type)) throw new Error('Please choose an image file.');
+  if (file.size > MAX_UPLOAD_BYTES) throw new Error('Image is larger than 5 MB. Please compress it first.');
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('upload_preset', CLD_PRESET);
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${CLD_CLOUD}/image/upload`, { method: 'POST', body: fd });
+  const data = await res.json();
+  if (!data.secure_url) throw new Error(data.error?.message || 'Upload failed');
+  return data.secure_url;
+}
+
+function wireFilePicker(pickBtnId, fileInputId, filenameId, previewId, previewStyle) {
+  const pickBtn = document.getElementById(pickBtnId);
+  const fileInput = document.getElementById(fileInputId);
+  const filenameEl = document.getElementById(filenameId);
+  const previewEl = document.getElementById(previewId);
+  if (!pickBtn || !fileInput) return;
+  pickBtn.onclick = () => fileInput.click();
+  fileInput.onchange = () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    filenameEl.textContent = file.name;
+    const reader = new FileReader();
+    reader.onload = e => { previewEl.innerHTML = `<img src="${e.target.result}" style="${previewStyle || 'height:56px;'};border-radius:4px;margin-top:6px;" />`; };
+    reader.readAsDataURL(file);
+  };
+}
+
+function initFilePickers() {
+  wireFilePicker('t-image-pick-btn', 't-image-file', 't-image-filename', 't-image-preview', 'height:56px;');
+  wireFilePicker('s-image-pick-btn', 's-image-file', 's-image-filename', 's-image-preview', 'height:56px;');
+  wireFilePicker('c-flag-pick-btn', 'c-flag-file', 'c-flag-filename', 'c-flag-preview', 'height:40px;');
+  wireFilePicker('content-flag-pick-btn', 'content-flag-file', 'content-flag-filename', 'content-flag-preview-wrap', 'height:44px;');
+  // content modal flag pick also updates the preview img
+  const cfFile = document.getElementById('content-flag-file');
+  if (cfFile) cfFile.addEventListener('change', () => {
+    const file = cfFile.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const prev = document.getElementById('content-flag-preview');
+      prev.src = e.target.result;
+      prev.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ── Shared Date Modal ──
+let dateTarget = { id: null, col: null };
+function openDateModal(id, col, start, end, title) {
+  dateTarget = { id, col };
+  document.getElementById('date-modal-title').textContent = title;
+  document.getElementById('date-start').value = start || '';
+  document.getElementById('date-end').value = end || '';
+  document.getElementById('date-modal-overlay').classList.add('open');
+}
+function closeDateModal() { document.getElementById('date-modal-overlay').classList.remove('open'); }
+document.getElementById('date-modal-close').onclick = closeDateModal;
+document.getElementById('date-cancel-btn').onclick = closeDateModal;
+document.getElementById('date-modal-overlay').onclick = e => { if (e.target === e.currentTarget) closeDateModal(); };
+document.getElementById('date-clear-btn').onclick = async () => {
+  const { id, col } = dateTarget;
+  try {
+    await updateDoc(doc(db, col, id), { start_date: null, end_date: null });
+  } catch (e) { alert('Could not clear dates: ' + e.message); return; }
+  closeDateModal(); refreshAfterDate(col);
+};
+document.getElementById('date-save-btn').onclick = async () => {
+  const { id, col } = dateTarget;
+  const start = document.getElementById('date-start').value || null;
+  const end = document.getElementById('date-end').value || null;
+  if (start && end && start > end) { alert('Start date cannot be after end date.'); return; }
+  try {
+    await updateDoc(doc(db, col, id), { start_date: start, end_date: end });
+  } catch (e) { alert('Could not save dates: ' + e.message); return; }
+  closeDateModal(); refreshAfterDate(col);
+};
+function refreshAfterDate(col) {
+  if (col === 'testimonials') loadTestimonials();
+  else if (col === 'youtube_videos') loadVideos();
+  else if (col === 'success_stories') loadStories();
+  else if (col === 'countries') loadCountries();
+  else if (col === 'updates') loadUpdates();
+}
+
+function dateActionsHtml(id, col, start, end) {
+  return `<button class="btn btn-outline btn-sm set-dates-btn" data-id="${esc(id)}" data-col="${esc(col)}" data-start="${esc(start||'')}" data-end="${esc(end||'')}">Dates</button>`;
+}
+function bindDateBtns(tbody) {
+  tbody.querySelectorAll('.set-dates-btn').forEach(b => {
+    b.onclick = () => openDateModal(b.dataset.id, b.dataset.col, b.dataset.start, b.dataset.end, 'Set Date Range');
+  });
+}
+
+// ══════════ LEADS ══════════
+let currentLeadId = null, currentLeadRead = false;
+function initLeads() {
+  if (unsubLeads) { unsubLeads(); unsubLeads = null; }  // onAuthStateChanged re-fires on token refresh
+  const tbody = document.getElementById('leads-tbody');
+  const badge = document.getElementById('unread-badge');
+  const q = query(collection(db, 'leads'), orderBy('submitted_at', 'desc'));
+  unsubLeads = onSnapshot(q, snap => {
+    const leads = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const unread = leads.filter(l => !l.read).length;
+    badge.textContent = unread; badge.style.display = unread ? 'inline-block' : 'none';
+    if (!leads.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty-row">No leads yet.</td></tr>'; return; }
+    tbody.innerHTML = leads.map(l => `
+      <tr class="${l.read?'':'unread'}" >
+        <td><strong>${esc(l.name)}</strong></td>
+        <td>${esc(l.email)}</td><td>${esc(l.phone)}</td><td>${esc(l.destination)}</td>
+        <td>${esc(l.lead_source || '—')}</td>
+        <td style="white-space:nowrap;">${fmt(l.submitted_at)}</td>
+        <td>${l.read?'<span class="badge badge-green">Read</span>':'<span class="badge badge-blue">New</span>'}</td>
+        <td><button class="btn btn-outline btn-sm view-lead" data-id="${esc(l.id)}">View</button></td>
+      </tr>`).join('');
+    tbody.querySelectorAll('.view-lead').forEach(b => b.onclick = () => openLeadModal(b.dataset.id, leads));
+  });
+}
+function openLeadModal(id, leads) {
+  const l = leads.find(x => x.id === id); if (!l) return;
+  currentLeadId = id; currentLeadRead = !!l.read;
+  document.getElementById('lead-read-btn').textContent = l.read ? 'Mark as Unread' : 'Mark as Read';
+  document.getElementById('lead-modal-body').innerHTML = `
+    <div class="detail-row"><span class="detail-label">Name</span><span class="detail-value">${esc(l.name)}</span></div>
+    <div class="detail-row"><span class="detail-label">Email</span><span class="detail-value"><a href="mailto:${esc(l.email)}">${esc(l.email)}</a></span></div>
+    <div class="detail-row"><span class="detail-label">Phone</span><span class="detail-value"><a href="tel:${esc(l.phone)}">${esc(l.phone)}</a></span></div>
+    <div class="detail-row"><span class="detail-label">Destination</span><span class="detail-value">${esc(l.destination)}</span></div>
+    <div class="detail-row"><span class="detail-label">Source</span><span class="detail-value">${esc(l.lead_source || '—')}${l.landing_page ? ' · ' + esc(l.landing_page) : ''}</span></div>
+    <div class="detail-row"><span class="detail-label">Received</span><span class="detail-value">${fmt(l.submitted_at)}</span></div>
+    <div class="detail-row"><span class="detail-label">Message</span></div>
+    <div class="detail-message">${esc(l.message)}</div>`;
+  document.getElementById('lead-modal-overlay').classList.add('open');
+}
+document.getElementById('lead-modal-close').onclick = document.getElementById('lead-close-btn').onclick = () => document.getElementById('lead-modal-overlay').classList.remove('open');
+document.getElementById('lead-modal-overlay').onclick = e => { if (e.target === e.currentTarget) document.getElementById('lead-modal-overlay').classList.remove('open'); };
+document.getElementById('lead-read-btn').onclick = async () => {
+  if (!currentLeadId) return;
+  await updateDoc(doc(db, 'leads', currentLeadId), { read: !currentLeadRead });
+  document.getElementById('lead-modal-overlay').classList.remove('open');
+};
+
+// ══════════ PROFILE ASSESSMENTS ══════════
+// Student-entered fields, in the order they are asked and exported.
+const PROFILE_FIELDS = [
+  ['full_name','Full Name'], ['mobile','Mobile'], ['email','Email'], ['city','City'],
+  ['highest_qualification','Highest Qualification'], ['course_stream','Course / Stream'],
+  ['percentage','Percentage / CGPA'], ['passing_year','Passing Year'],
+  ['study_gap','Study Gap'], ['backlogs','Backlogs'],
+  ['english_test','English Test'], ['english_score','English Score'],
+  ['preferred_course','Preferred Course'], ['preferred_country','Preferred Country'],
+  ['preferred_intake','Preferred Intake'], ['work_experience','Work Experience'],
+  ['budget','Budget'], ['sponsor','Sponsor'], ['career_goal','Career Goal'],
+  ['additional_info','Additional Information'],
+  ['lead_source','Lead Source'], ['landing_page','Landing Page'],
+  ['utm_source','UTM Source'], ['utm_medium','UTM Medium'], ['utm_campaign','UTM Campaign']
+];
+
+// Pipeline fields staff maintain; kept as plain strings so a CRM import stays trivial.
+const PIPELINE_FIELDS = [
+  ['lead_status','Lead Status', ['new','contacted','qualified','not interested','lost']],
+  ['application_status','Application Status', ['','not started','documents pending','applied','admitted','rejected']],
+  ['offer_status','Offer Status', ['','awaiting','conditional offer','unconditional offer','declined']],
+  ['deposit_status','Deposit Status', ['','not paid','partially paid','paid']],
+  ['visa_status','Visa Status', ['','not applied','applied','approved','refused']],
+  ['final_outcome','Final Outcome', ['','enrolled','deferred','withdrawn']]
+];
+
+let unsubProfiles = null, currentProfiles = [], currentProfileId = null, currentProfileRead = false;
+
+function initProfiles() {
+  if (unsubProfiles) { unsubProfiles(); unsubProfiles = null; }
+  const tbody = document.getElementById('profiles-tbody');
+  const badge = document.getElementById('profiles-badge');
+  const q = query(collection(db, 'profiles'), orderBy('submitted_at', 'desc'));
+  unsubProfiles = onSnapshot(q, snap => {
+    currentProfiles = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const unread = currentProfiles.filter(p => !p.read).length;
+    badge.textContent = unread; badge.style.display = unread ? 'inline-block' : 'none';
+    if (!currentProfiles.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty-row">No profile assessments yet.</td></tr>'; return; }
+    tbody.innerHTML = currentProfiles.map(p => `
+      <tr class="${p.read?'':'unread'}">
+        <td><strong>${esc(p.full_name)}</strong></td>
+        <td>${esc(p.mobile)}</td>
+        <td>${esc(p.preferred_country)}</td>
+        <td>${esc(p.highest_qualification)}</td>
+        <td>${esc(p.lead_source || '—')}</td>
+        <td style="white-space:nowrap;">${fmt(p.submitted_at)}</td>
+        <td><span class="badge ${p.lead_status === 'new' ? 'badge-blue' : 'badge-green'}">${esc(p.lead_status || 'new')}</span></td>
+        <td><button class="btn btn-outline btn-sm view-profile" data-id="${esc(p.id)}">View</button></td>
+      </tr>`).join('');
+    tbody.querySelectorAll('.view-profile').forEach(b => b.onclick = () => openProfileModal(b.dataset.id));
+  }, () => {
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-row">Could not load profiles.</td></tr>';
+  });
+}
+
+function openProfileModal(id) {
+  const p = currentProfiles.find(x => x.id === id); if (!p) return;
+  currentProfileId = id; currentProfileRead = !!p.read;
+  document.getElementById('profile-read-btn').textContent = p.read ? 'Mark as Unread' : 'Mark as Read';
+  const rows = PROFILE_FIELDS
+    .filter(([k]) => p[k])
+    .map(([k, label]) => `<div class="detail-row"><span class="detail-label">${label}</span><span class="detail-value">${esc(p[k])}</span></div>`)
+    .join('');
+  const pipeline = PIPELINE_FIELDS.map(([k, label, opts]) => `
+    <div class="field" style="min-width:200px;flex:1;">
+      <label>${label}</label>
+      <select class="pipeline-input" data-key="${k}">
+        ${opts.map(o => `<option value="${esc(o)}" ${(p[k] || '') === o ? 'selected' : ''}>${esc(o || '—')}</option>`).join('')}
+      </select>
+    </div>`).join('');
+  document.getElementById('profile-modal-body').innerHTML = `
+    <div class="detail-row"><span class="detail-label">Received</span><span class="detail-value">${fmt(p.submitted_at)}</span></div>
+    ${rows}
+    <h4 style="margin:18px 0 10px;font-size:0.95rem;">Pipeline</h4>
+    <div class="settings-row">
+      <div class="field" style="min-width:200px;flex:1;">
+        <label>Counsellor</label>
+        <input class="pipeline-input" data-key="counsellor" value="${esc(p.counsellor || '')}" placeholder="Assigned counsellor" />
+      </div>
+      ${pipeline}
+    </div>`;
+  document.getElementById('profile-modal-overlay').classList.add('open');
+}
+
+const closeProfileModal = () => document.getElementById('profile-modal-overlay').classList.remove('open');
+document.getElementById('profile-modal-close').onclick = closeProfileModal;
+document.getElementById('profile-close-btn').onclick = closeProfileModal;
+document.getElementById('profile-modal-overlay').onclick = e => { if (e.target === e.currentTarget) closeProfileModal(); };
+
+document.getElementById('profile-read-btn').onclick = async () => {
+  if (!currentProfileId) return;
+  try {
+    await updateDoc(doc(db, 'profiles', currentProfileId), { read: !currentProfileRead });
+    closeProfileModal();
+  } catch (e) { alert('Could not update: ' + e.message); }
+};
+
+document.getElementById('profile-save-btn').onclick = async () => {
+  if (!currentProfileId) return;
+  const btn = document.getElementById('profile-save-btn');
+  const updates = {};
+  document.querySelectorAll('#profile-modal-body .pipeline-input').forEach(el => {
+    updates[el.dataset.key] = el.value.trim();
+  });
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    await updateDoc(doc(db, 'profiles', currentProfileId), { ...updates, read: true });
+    closeProfileModal();
+  } catch (e) { alert('Could not save: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Save Status'; }
+};
+
+// CSV is the hand-off to whatever CRM is chosen later (§12).
+document.getElementById('export-profiles-btn').onclick = () => {
+  if (!currentProfiles.length) { alert('There are no profiles to export yet.'); return; }
+  const columns = [['submitted_at', 'Received'], ...PROFILE_FIELDS,
+    ...PIPELINE_FIELDS.map(([k, label]) => [k, label]), ['counsellor', 'Counsellor']];
+  const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = currentProfiles.map(p => columns.map(([k]) =>
+    cell(k === 'submitted_at' ? fmt(p[k]) : p[k])).join(','));
+  const csv = columns.map(([, label]) => cell(label)).join(',') + '\n' + rows.join('\n');
+  const url = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `fly-desire-profiles-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+// ══════════ TESTIMONIALS ══════════
+async function loadTestimonials() {
+  const tbody = document.getElementById('testimonials-tbody');
+  const items = await getOrdered('testimonials');
+  if (!items.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty-row">No testimonials yet. Add one above.</td></tr>'; return; }
+  tbody.innerHTML = items.map((t, i) => `
+    <tr>
+      <td>${t.image_url ? `<img class="avatar" src="${esc(t.image_url)}" onerror="this.style.display='none'" />` : '—'}</td>
+      <td><strong>${esc(t.name)}</strong></td>
+      <td>${esc(t.program)}</td><td>${esc(t.university)}</td>
+      <td><label class="toggle"><input type="checkbox" class="item-toggle" data-id="${esc(t.id)}" data-col="testimonials" ${t.enabled?'checked':''}><span class="toggle-slider"></span></label></td>
+      <td>${fmtD(t.start_date)}</td><td>${fmtD(t.end_date)}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${reorderHtml(i, items.length)}
+        ${dateActionsHtml(t.id,'testimonials',t.start_date,t.end_date)}
+        <button class="btn btn-danger btn-sm del-btn" data-id="${esc(t.id)}" data-col="testimonials">Del</button>
+      </td>
+    </tr>`).join('');
+  bindToggles(tbody); bindDateBtns(tbody); bindDelBtns(tbody, loadTestimonials);
+  bindReorder(tbody, items, 'testimonials', loadTestimonials);
+}
+document.getElementById('add-testimonial-btn').onclick = async () => {
+  const name = document.getElementById('t-name').value.trim();
+  const program = document.getElementById('t-program').value.trim();
+  const university = document.getElementById('t-university').value.trim();
+  const quote = document.getElementById('t-quote').value.trim();
+  const file = document.getElementById('t-image-file').files[0];
+  if (!name || !quote) { alert('Name and quote are required.'); return; }
+  const btn = document.getElementById('add-testimonial-btn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    let image_url = '';
+    if (file) { btn.textContent = 'Uploading…'; image_url = await uploadToCloudinary(file); }
+    await addDoc(collection(db, 'testimonials'), { name, program, university, quote, image_url, enabled: true, start_date: null, end_date: null, order: await nextOrder('testimonials') });
+    ['t-name','t-program','t-university','t-quote'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('t-image-file').value = '';
+    document.getElementById('t-image-filename').textContent = '';
+    document.getElementById('t-image-preview').innerHTML = '';
+    await loadTestimonials();
+  } catch(e) { alert('Error: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Add'; }
+};
+
+// ══════════ YOUTUBE VIDEOS ══════════
+async function loadVideos() {
+  const tbody = document.getElementById('videos-tbody');
+  const items = await getOrdered('youtube_videos');
+  if (!items.length) { tbody.innerHTML = '<tr><td colspan="7" class="empty-row">No videos yet.</td></tr>'; return; }
+  tbody.innerHTML = items.map((v, i) => {
+    const vid = ytId(v.url);
+    return `<tr>
+      <td>${vid ? `<img class="thumb" src="https://img.youtube.com/vi/${vid}/mqdefault.jpg" />` : '—'}</td>
+      <td><strong>${esc(v.title)}</strong></td>
+      <td><a href="${esc(v.url)}" target="_blank" rel="noopener" style="color:var(--accent);font-size:12px;">View ↗</a></td>
+      <td><label class="toggle"><input type="checkbox" class="item-toggle" data-id="${esc(v.id)}" data-col="youtube_videos" ${v.enabled?'checked':''}><span class="toggle-slider"></span></label></td>
+      <td>${fmtD(v.start_date)}</td><td>${fmtD(v.end_date)}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${reorderHtml(i, items.length)}
+        ${dateActionsHtml(v.id,'youtube_videos',v.start_date,v.end_date)}
+        <button class="btn btn-danger btn-sm del-btn" data-id="${esc(v.id)}" data-col="youtube_videos">Del</button>
+      </td>
+    </tr>`;
+  }).join('');
+  bindToggles(tbody); bindDateBtns(tbody); bindDelBtns(tbody, loadVideos);
+  bindReorder(tbody, items, 'youtube_videos', loadVideos);
+}
+document.getElementById('add-video-btn').onclick = async () => {
+  const url = document.getElementById('new-video-url').value.trim();
+  const title = document.getElementById('new-video-title').value.trim();
+  if (!url || !title) { alert('Both URL and title are required.'); return; }
+  if (!ytId(url)) { alert('Invalid YouTube URL.'); return; }
+  const btn = document.getElementById('add-video-btn');
+  btn.disabled = true;
+  await addDoc(collection(db, 'youtube_videos'), { url, title, enabled: true, start_date: null, end_date: null, order: await nextOrder('youtube_videos') });
+  document.getElementById('new-video-url').value = ''; document.getElementById('new-video-title').value = '';
+  btn.disabled = false; await loadVideos();
+};
+
+// ══════════ SUCCESS STORIES ══════════
+async function loadStories() {
+  const tbody = document.getElementById('stories-tbody');
+  const items = await getOrdered('success_stories');
+  if (!items.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty-row">No stories yet. Add one above.</td></tr>'; return; }
+  tbody.innerHTML = items.map((s, i) => `
+    <tr>
+      <td><img class="thumb" src="${esc(s.image_url)}" alt="${esc(s.alt||'')}" onerror="this.style.display='none'" /></td>
+      <td><strong>${esc(s.title)}</strong></td>
+      <td><label class="toggle"><input type="checkbox" class="item-toggle" data-id="${esc(s.id)}" data-col="success_stories" ${s.enabled?'checked':''}><span class="toggle-slider"></span></label></td>
+      <td>${fmtD(s.start_date)}</td><td>${fmtD(s.end_date)}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${reorderHtml(i, items.length)}
+        ${dateActionsHtml(s.id,'success_stories',s.start_date,s.end_date)}
+        <button class="btn btn-danger btn-sm del-btn" data-id="${esc(s.id)}" data-col="success_stories">Del</button>
+      </td>
+    </tr>`).join('');
+  bindToggles(tbody); bindDateBtns(tbody); bindDelBtns(tbody, loadStories);
+  bindReorder(tbody, items, 'success_stories', loadStories);
+}
+document.getElementById('add-story-btn').onclick = async () => {
+  const title = document.getElementById('s-title').value.trim();
+  const alt = document.getElementById('s-alt').value.trim();
+  const file = document.getElementById('s-image-file').files[0];
+  if (!file || !title) { alert('Image and title are required.'); return; }
+  const btn = document.getElementById('add-story-btn'); btn.disabled = true; btn.textContent = 'Uploading…';
+  try {
+    const image_url = await uploadToCloudinary(file);
+    await addDoc(collection(db, 'success_stories'), { image_url, title, alt, enabled: true, start_date: null, end_date: null, order: await nextOrder('success_stories') });
+    ['s-title','s-alt'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('s-image-file').value = '';
+    document.getElementById('s-image-filename').textContent = '';
+    document.getElementById('s-image-preview').innerHTML = '';
+    await loadStories();
+  } catch(e) { alert('Error: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Add Story'; }
+};
+
+// ══════════ COUNTRIES ══════════
+const DEFAULT_COUNTRIES = [
+  { flag:'🇦🇺', name:'Australia',      slug:'australia',      url:'/study-in-australia/',   order:1, enabled:true, start_date:null, end_date:null },
+  { flag:'🇬🇧', name:'United Kingdom', slug:'united-kingdom', url:'/study-in-uk/',          order:2, enabled:true, start_date:null, end_date:null },
+  { flag:'🇨🇦', name:'Canada',         slug:'canada',         url:'/study-in-canada/',      order:3, enabled:true, start_date:null, end_date:null },
+  { flag:'🇺🇸', name:'United States',  slug:'united-states',  url:'/study-in-usa/',         order:4, enabled:true, start_date:null, end_date:null },
+  { flag:'🇩🇪', name:'Germany',        slug:'germany',        url:'/study-in-germany/',     order:5, enabled:true, start_date:null, end_date:null },
+  { flag:'🇮🇹', name:'Italy',          slug:'italy',          url:'/study-in-italy/',       order:6, enabled:true, start_date:null, end_date:null },
+  { flag:'🇮🇪', name:'Ireland',        slug:'ireland',        url:'/study-in-ireland/',     order:7, enabled:true, start_date:null, end_date:null },
+  { flag:'🇳🇿', name:'New Zealand',    slug:'new-zealand',    url:'/study-in-new-zealand/', order:8, enabled:true, start_date:null, end_date:null }
+];
+
+async function loadCountries() {
+  const tbody = document.getElementById('countries-tbody');
+  const seedBtn = document.getElementById('seed-countries-btn');
+  const items = await getOrdered('countries');
+  seedBtn.style.display = items.length === 0 ? 'inline-flex' : 'none';
+  if (!items.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty-row">No destinations yet. Click "Seed Default Destinations" to add the eight published destination pages.</td></tr>'; return; }
+  tbody.innerHTML = items.map((c, i) => `
+    <tr>
+      <td>${c.flag_url ? `<img src="${esc(c.flag_url)}" style="width:48px;height:34px;object-fit:cover;border-radius:4px;" />` : `<span style="font-size:1.4rem;">${esc(c.flag||'🌍')}</span>`}</td>
+      <td><strong>${esc(c.name)}</strong></td>
+      <td><label class="toggle"><input type="checkbox" class="item-toggle" data-id="${esc(c.id)}" data-col="countries" ${c.enabled?'checked':''}><span class="toggle-slider"></span></label></td>
+      <td>${fmtD(c.start_date)}</td><td>${fmtD(c.end_date)}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap;">
+        <a class="btn btn-outline btn-sm" href="${esc(c.url || '#')}" target="_blank" rel="noopener">Open ↗</a>
+        <button class="btn btn-outline btn-sm edit-content-btn" data-id="${esc(c.id)}" data-name="${esc(c.name)}" data-flag-url="${esc(c.flag_url||'')}" data-slug="${esc(c.slug||'')}" data-url="${esc(c.url||'')}">Edit</button>
+        ${reorderHtml(i, items.length)}
+        ${dateActionsHtml(c.id,'countries',c.start_date,c.end_date)}
+        <button class="btn btn-danger btn-sm del-btn" data-id="${esc(c.id)}" data-col="countries">Del</button>
+      </td>
+    </tr>`).join('');
+  bindToggles(tbody); bindDateBtns(tbody); bindDelBtns(tbody, loadCountries);
+  bindReorder(tbody, items, 'countries', loadCountries);
+  tbody.querySelectorAll('.edit-content-btn').forEach(b => {
+    b.onclick = () => openContentModal(b.dataset.id, b.dataset.name, b.dataset.flagUrl, b.dataset.url, b.dataset.slug);
+  });
+}
+
+document.getElementById('seed-countries-btn').onclick = async () => {
+  const btn = document.getElementById('seed-countries-btn');
+  btn.disabled = true; btn.textContent = 'Seeding…';
+  for (const c of DEFAULT_COUNTRIES) await addDoc(collection(db, 'countries'), c);
+  await loadCountries();
+};
+
+document.getElementById('add-country-btn').onclick = async () => {
+  const name = document.getElementById('c-name').value.trim();
+  const file = document.getElementById('c-flag-file').files[0];
+  if (!name) { alert('Country name is required.'); return; }
+  const btn = document.getElementById('add-country-btn'); btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    const newSlug = slug(name);
+    await assertSlugFree(newSlug, null);
+    let flag_url = '';
+    if (file) { btn.textContent = 'Uploading…'; flag_url = await uploadToCloudinary(file); }
+    await addDoc(collection(db, 'countries'), { flag: '', flag_url, name, slug: newSlug, url: '', order: await nextOrder('countries'), enabled: true, start_date: null, end_date: null });
+    document.getElementById('c-name').value = '';
+    document.getElementById('c-flag-file').value = '';
+    document.getElementById('c-flag-filename').textContent = '';
+    document.getElementById('c-flag-preview').innerHTML = '';
+    await loadCountries();
+  } catch(e) { alert('Error: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Add Country'; }
+};
+
+// ── Country Content Modal ──
+let contentTargetId = null, currentContentSlug = null;
+function openContentModal(id, name, flagUrl, url, slugValue) {
+  contentTargetId = id;
+  currentContentSlug = slugValue || '';
+  document.getElementById('content-modal-title').textContent = `Edit: ${name}`;
+  document.getElementById('content-name').value = name;
+  document.getElementById('content-url').value = url || '';
+  const prev = document.getElementById('content-flag-preview');
+  if (flagUrl) { prev.src = flagUrl; prev.style.display = 'block'; } else { prev.src = ''; prev.style.display = 'none'; }
+  document.getElementById('content-flag-file').value = '';
+  document.getElementById('content-flag-filename').textContent = '';
+  document.getElementById('content-modal-overlay').classList.add('open');
+}
+function closeContentModal() { document.getElementById('content-modal-overlay').classList.remove('open'); }
+document.getElementById('content-modal-close').onclick = closeContentModal;
+document.getElementById('content-cancel-btn').onclick = closeContentModal;
+document.getElementById('content-modal-overlay').onclick = e => { if (e.target === e.currentTarget) closeContentModal(); };
+document.getElementById('content-save-btn').onclick = async () => {
+  if (!contentTargetId) return;
+  const name = document.getElementById('content-name').value.trim();
+  const url = document.getElementById('content-url').value.trim();
+  const file = document.getElementById('content-flag-file').files[0];
+  const btn = document.getElementById('content-save-btn'); btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    const newSlug = slug(name);
+    await assertSlugFree(newSlug, contentTargetId);
+    const updates = { name, slug: newSlug, url };
+    if (file) { btn.textContent = 'Uploading…'; updates.flag_url = await uploadToCloudinary(file); }
+    await updateDoc(doc(db, 'countries', contentTargetId), updates);
+    closeContentModal(); await loadCountries();
+  } catch(e) { alert('Error: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Save'; }
+};
+
+// ══════════ STUDY ABROAD UPDATES ══════════
+async function loadUpdates() {
+  const tbody = document.getElementById('updates-tbody');
+  const items = await getOrdered('updates');
+  if (!items.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty-row">No updates yet. Add one above.</td></tr>'; return; }
+  tbody.innerHTML = items.map((u, i) => `
+    <tr>
+      <td style="white-space:nowrap;">${fmtD(u.date)}</td>
+      <td><strong>${esc(u.title)}</strong>${u.link ? ` <a href="${esc(u.link)}" target="_blank" rel="noopener" style="color:var(--accent);font-size:12px;">↗</a>` : ''}</td>
+      <td><label class="toggle"><input type="checkbox" class="item-toggle" data-id="${esc(u.id)}" data-col="updates" ${u.enabled?'checked':''}><span class="toggle-slider"></span></label></td>
+      <td>${fmtD(u.start_date)}</td><td>${fmtD(u.end_date)}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${reorderHtml(i, items.length)}
+        ${dateActionsHtml(u.id,'updates',u.start_date,u.end_date)}
+        <button class="btn btn-danger btn-sm del-btn" data-id="${esc(u.id)}" data-col="updates">Del</button>
+      </td>
+    </tr>`).join('');
+  bindToggles(tbody); bindDateBtns(tbody); bindDelBtns(tbody, loadUpdates);
+  bindReorder(tbody, items, 'updates', loadUpdates);
+}
+document.getElementById('add-update-btn').onclick = async () => {
+  const title = document.getElementById('u-title').value.trim();
+  const summary = document.getElementById('u-summary').value.trim();
+  const date = document.getElementById('u-date').value || '';
+  const link = document.getElementById('u-link').value.trim();
+  if (!title) { alert('A title is required.'); return; }
+  const btn = document.getElementById('add-update-btn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    await addDoc(collection(db, 'updates'), {
+      title, summary, date, link, enabled: true,
+      start_date: null, end_date: null, order: await nextOrder('updates')
+    });
+    ['u-title','u-summary','u-link','u-date'].forEach(id => document.getElementById(id).value = '');
+    await loadUpdates();
+  } catch (e) { alert('Error: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Add Update'; }
+};
+
+// ══════════ BUDGET CALCULATOR FIGURES ══════════
+// The published defaults live in the repository (tools/content/compare.mjs) and are
+// served as /data/compare.json. Saving here writes an override document that the
+// calculator prefers, so staff can correct a figure without a developer.
+let publishedCosts = null, costOverride = {};
+
+async function loadCosts() {
+  const tbody = document.getElementById('costs-tbody');
+  try {
+    const file = await (await fetch('/data/compare.json')).json();
+    publishedCosts = file.compare;
+    document.getElementById('costs-reviewed').placeholder = file.reviewed;
+
+    try {
+      const snap = await getDoc(doc(db, 'cost_bands', 'current'));
+      if (snap.exists()) {
+        const d = snap.data();
+        costOverride = d.compare || {};
+        if (d.reviewed) document.getElementById('costs-reviewed').value = d.reviewed;
+      }
+    } catch (_) {}
+
+    const levels = file.levels;
+    const rows = [];
+    for (const [slug, meta] of Object.entries(file.countries)) {
+      const base = publishedCosts[slug].costs;
+      const over = costOverride[slug]?.costs || {};
+      for (const lvl of levels) {
+        if (!base.tuition[lvl.key]) continue;
+        const t = over.tuition?.[lvl.key] || base.tuition[lvl.key];
+        const living = over.living || base.living;
+        const first = lvl === levels.find(l => base.tuition[l.key]);
+        rows.push(`
+          <tr data-slug="${esc(slug)}" data-level="${esc(lvl.key)}">
+            <td>${first ? `<strong>${esc(meta.name)}</strong>` : ''}</td>
+            <td>${esc(lvl.label)}</td>
+            <td><input class="cost-in" data-k="tuition-lo" value="${t[0]}" /></td>
+            <td><input class="cost-in" data-k="tuition-hi" value="${t[1]}" /></td>
+            <td><input class="cost-in" data-k="living-lo" value="${living[0]}" ${first ? '' : 'disabled'} /></td>
+            <td><input class="cost-in" data-k="living-hi" value="${living[1]}" ${first ? '' : 'disabled'} /></td>
+            <td><input class="cost-in" data-k="insurance" value="${over.insurance ?? base.insurance}" ${first ? '' : 'disabled'} /></td>
+            <td><input class="cost-in" data-k="application" value="${over.application ?? base.application}" ${first ? '' : 'disabled'} /></td>
+            <td><input class="cost-in" data-k="visa" value="${over.visa ?? base.visa}" ${first ? '' : 'disabled'} /></td>
+            <td><input class="cost-in" data-k="travel" value="${over.travel ?? base.travel}" ${first ? '' : 'disabled'} /></td>
+          </tr>`);
+      }
+    }
+    tbody.innerHTML = rows.join('');
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="10" class="empty-row">Could not load the published figures.</td></tr>';
+  }
+}
+
+document.getElementById('save-costs-btn').onclick = async () => {
+  const btn = document.getElementById('save-costs-btn');
+  const num = el => { const n = Number(String(el.value).replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? n : 0; };
+  const compare = {};
+  document.querySelectorAll('#costs-tbody tr').forEach(tr => {
+    const { slug, level } = tr.dataset;
+    const get = k => tr.querySelector(`[data-k="${k}"]`);
+    compare[slug] = compare[slug] || { costs: { tuition: {} } };
+    const c = compare[slug].costs;
+    c.tuition[level] = [num(get('tuition-lo')), num(get('tuition-hi'))];
+    if (!get('living-lo').disabled) {
+      c.living = [num(get('living-lo')), num(get('living-hi'))];
+      c.insurance = num(get('insurance'));
+      c.application = num(get('application'));
+      c.visa = num(get('visa'));
+      c.travel = num(get('travel'));
+    }
+  });
+
+  const bad = Object.entries(compare).find(([, v]) =>
+    Object.values(v.costs.tuition).some(([lo, hi]) => lo > hi) ||
+    (v.costs.living && v.costs.living[0] > v.costs.living[1]));
+  if (bad) { alert(`Check ${bad[0]}: a "low" figure is higher than its "high" figure.`); return; }
+
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    await setDoc(doc(db, 'cost_bands', 'current'), {
+      compare,
+      reviewed: document.getElementById('costs-reviewed').value.trim()
+        || document.getElementById('costs-reviewed').placeholder,
+      updated_at: serverTimestamp()
+    });
+    const msg = document.getElementById('costs-saved-msg');
+    msg.style.display = 'inline';
+    setTimeout(() => msg.style.display = 'none', 3000);
+  } catch (e) { alert('Could not save: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Save Figures'; }
+};
+
+document.getElementById('reset-costs-btn').onclick = async () => {
+  if (!confirm('Discard your saved figures and go back to the ones published with the website?')) return;
+  try {
+    await deleteDoc(doc(db, 'cost_bands', 'current'));
+    costOverride = {};
+    document.getElementById('costs-reviewed').value = '';
+    await loadCosts();
+  } catch (e) { alert('Could not reset: ' + e.message); }
+};
+
+// ══════════ SETTINGS ══════════
+const DEFAULT_CONTACT = {
+  phone: '918826947257',
+  phone_display: '+91 88269 47257',
+  email: 'admissions@flydesire.com',
+  office_hours: 'Monday - Saturday: 10:00 AM - 7:00 PM\nSunday: By Appointment',
+  whatsapp_text: "Hello! I'm interested in overseas education consultation.",
+  offices: [
+    { name: 'Delhi Office', address: 'G-122, Adhyapak Nagar, Nangloi,\nWest Delhi, Delhi – 110041, India' },
+    { name: 'Lucknow Office', address: 'C 4/50, Viraj Khand-4, Viraj Khand,\nGomti Nagar, Lucknow, UP – 226010' }
+  ]
+};
+
+let currentOffices = [];
+
+function renderOffices() {
+  const list = document.getElementById('offices-list');
+  list.innerHTML = '';
+  currentOffices.forEach((office, i) => {
+    const row = document.createElement('div');
+    row.className = 'office-row';
+    row.innerHTML = `
+      <div class="field" style="flex:1;min-width:140px;">
+        <label>Office Name</label>
+        <input class="office-name" data-i="${i}" value="${esc(office.name)}" placeholder="e.g. Mumbai Office" />
+      </div>
+      <div class="field" style="flex:2;min-width:200px;">
+        <label>Address</label>
+        <textarea class="office-addr" data-i="${i}" rows="2" placeholder="Full address…">${esc(office.address)}</textarea>
+      </div>
+      <button class="btn btn-danger btn-sm remove-office-btn" data-i="${i}" style="align-self:flex-end;margin-bottom:2px;">Remove</button>`;
+    list.appendChild(row);
+  });
+  list.querySelectorAll('.office-name').forEach(el => el.oninput = () => { currentOffices[el.dataset.i].name = el.value; });
+  list.querySelectorAll('.office-addr').forEach(el => el.oninput = () => { currentOffices[el.dataset.i].address = el.value; });
+  list.querySelectorAll('.remove-office-btn').forEach(el => el.onclick = () => { currentOffices.splice(Number(el.dataset.i), 1); renderOffices(); });
+}
+
+async function loadSettings() {
+  const seedBtn = document.getElementById('seed-contact-btn');
+  try {
+    const snap = await getDoc(doc(db, 'site_config', 'contact'));
+    if (!snap.exists()) {
+      // Auto-seed defaults on first load
+      await setDoc(doc(db, 'site_config', 'contact'), DEFAULT_CONTACT);
+      populateSettingsForm(DEFAULT_CONTACT);
+    } else {
+      populateSettingsForm(snap.data());
+    }
+    seedBtn.style.display = 'none';
+  } catch(e) {
+    seedBtn.style.display = 'inline-flex';
+  }
+}
+
+function populateSettingsForm(data) {
+  document.getElementById('cfg-phone').value = data.phone || '';
+  document.getElementById('cfg-phone-display').value = data.phone_display || '';
+  document.getElementById('cfg-email').value = data.email || '';
+  document.getElementById('cfg-hours').value = data.office_hours || '';
+  document.getElementById('cfg-wa-text').value = data.whatsapp_text || '';
+  currentOffices = (data.offices || []).map(o => ({ ...o }));
+  renderOffices();
+}
+
+document.getElementById('add-office-btn').onclick = () => {
+  currentOffices.push({ name: '', address: '' });
+  renderOffices();
+};
+
+document.getElementById('seed-contact-btn').onclick = async () => {
+  await setDoc(doc(db, 'site_config', 'contact'), DEFAULT_CONTACT);
+  populateSettingsForm(DEFAULT_CONTACT);
+  document.getElementById('seed-contact-btn').style.display = 'none';
+};
+
+document.getElementById('save-contact-btn').onclick = async () => {
+  const btn = document.getElementById('save-contact-btn');
+  const msg = document.getElementById('settings-saved-msg');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    const data = {
+      phone: document.getElementById('cfg-phone').value.trim(),
+      phone_display: document.getElementById('cfg-phone-display').value.trim(),
+      email: document.getElementById('cfg-email').value.trim(),
+      office_hours: document.getElementById('cfg-hours').value.trim(),
+      whatsapp_text: document.getElementById('cfg-wa-text').value.trim(),
+      offices: currentOffices.filter(o => o.name.trim())
+    };
+    await setDoc(doc(db, 'site_config', 'contact'), data);
+    msg.style.display = 'inline';
+    setTimeout(() => msg.style.display = 'none', 3000);
+  } catch(e) { alert('Error saving: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Save All'; }
+};
+
+// ── Shared helpers ──
+function bindToggles(tbody) {
+  tbody.querySelectorAll('.item-toggle').forEach(cb => {
+    cb.onchange = () => toggleRow(cb);
+  });
+}
+function bindDelBtns(tbody, reloadFn) {
+  tbody.querySelectorAll('.del-btn').forEach(b => {
+    b.onclick = async () => {
+      if (!confirm('Delete this item? This cannot be undone.')) return;
+      await deleteDoc(doc(db, b.dataset.col, b.dataset.id));
+      await reloadFn();
+    };
+  });
+}
+</script>
+</body>
+</html>

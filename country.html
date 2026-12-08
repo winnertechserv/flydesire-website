@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redirecting… | Fly Desire Overseas</title>
+  <meta name="description" content="Redirecting to the Fly Desire Overseas study destination page." />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href="https://flydesire.com/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/fly-desire-logo-v3.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Sora:wght@300;400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script>
+    /*
+     * Destination pages used to be rendered here from ?slug=. They are now static
+     * pages with their own URLs, so this file only forwards old links — from search
+     * results, WhatsApp messages and anything already shared — to the right page.
+     * Firebase Hosting redirects cannot match on a query string, hence the shim.
+     */
+    var DESTINATIONS = {
+      'australia': '/study-in-australia/',
+      'united-kingdom': '/study-in-uk/',
+      'uk': '/study-in-uk/',
+      'canada': '/study-in-canada/',
+      'united-states': '/study-in-usa/',
+      'usa': '/study-in-usa/',
+      'germany': '/study-in-germany/',
+      'italy': '/study-in-italy/',
+      'ireland': '/study-in-ireland/',
+      'new-zealand': '/study-in-new-zealand/'
+    };
+    var slug = new URLSearchParams(window.location.search).get('slug') || '';
+    var target = DESTINATIONS[slug.toLowerCase()] || '/#destinations';
+    window.location.replace(target);
+  </script>
+</head>
+<body>
+  <div class="page">
+    <main>
+      <section class="section" style="text-align:center;padding:80px 20px;">
+        <p class="muted">Taking you to the right page…</p>
+        <p><a href="/#destinations" style="color:var(--gold);">View all study destinations</a></p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

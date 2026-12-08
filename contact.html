@@ -5,10 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Contact Us | Fly Desire Overseas - Free Consultation</title>
   <meta name="description" content="Get in touch with Fly Desire Overseas for free study abroad consultation. Contact us via phone, email, WhatsApp or visit our office in Delhi. Expert guidance for Australia, UK, USA, Canada visas." />
+  <link rel="canonical" href="https://flydesire.com/contact.html" />
   <link rel="icon" type="image/svg+xml" href="/assets/fly-desire-logo-v3.svg" />
   <link rel="shortcut icon" href="/assets/fly-desire-logo-v3.svg" />
   <link rel="apple-touch-icon" href="/assets/fly-desire-logo-v3.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Sora:wght@300;400;500;600;700&display=swap" />
   <link rel="stylesheet" href="./styles.css" />
+  <script src="https://www.google.com/recaptcha/api.js?render=6LfV7eksAAAAAI-ActnEAQ-s4HL-qGQPIFrN-b2f" async defer></script>
 </head>
 <body>
   <div class="page">
@@ -19,15 +25,45 @@
         </a>
         <nav class="nav" id="main-nav">
           <a class="nav-link" href="/index.html">Home</a>
+          <div class="nav-item" id="countries-nav-item">
+            <button class="nav-link nav-dropdown-btn" id="countries-btn" aria-haspopup="true" aria-expanded="false">Study Destinations ▾</button>
+            <div class="nav-dropdown" id="countries-dropdown" role="menu">
+              <a class="nav-dropdown-link" href="/study-in-australia/">Australia</a>
+              <a class="nav-dropdown-link" href="/study-in-uk/">United Kingdom</a>
+              <a class="nav-dropdown-link" href="/study-in-canada/">Canada</a>
+              <a class="nav-dropdown-link" href="/study-in-usa/">United States</a>
+              <a class="nav-dropdown-link" href="/study-in-germany/">Germany</a>
+              <a class="nav-dropdown-link" href="/study-in-ireland/">Ireland</a>
+              <a class="nav-dropdown-link" href="/study-in-italy/">Italy</a>
+              <a class="nav-dropdown-link" href="/study-in-new-zealand/">New Zealand</a>
+            </div>
+          </div>
+          <a class="nav-link" href="/courses/">Courses</a>
+          <div class="nav-item" id="tools-nav-item">
+            <button class="nav-link nav-dropdown-btn" id="tools-btn" aria-haspopup="true" aria-expanded="false">Find Your Option ▾</button>
+            <div class="nav-dropdown" id="tools-dropdown" role="menu">
+              <a class="nav-dropdown-link" href="/check-my-profile/">Check My Profile</a>
+              <a class="nav-dropdown-link" href="/compare-countries/">Compare Countries</a>
+              <a class="nav-dropdown-link" href="/budget-calculator/">Budget Calculator</a>
+              <a class="nav-dropdown-link" href="/study-abroad-guides/">Study Abroad Guides</a>
+            </div>
+          </div>
+          <a class="nav-link" href="/how-it-works.html">How It Works</a>
+          <div class="nav-item" id="stories-nav-item">
+            <button class="nav-link nav-dropdown-btn" id="stories-btn" aria-haspopup="true" aria-expanded="false">Stories ▾</button>
+            <div class="nav-dropdown" id="stories-dropdown" role="menu">
+              <a class="nav-dropdown-link" href="/success-stories.html">Success Stories</a>
+              <a class="nav-dropdown-link" href="/testimonials.html">Testimonials</a>
+              <a class="nav-dropdown-link" href="/updates.html">Study Abroad Updates</a>
+            </div>
+          </div>
           <a class="nav-link" href="/about.html">About Us</a>
-          <a class="nav-link" href="/services.html">Services</a>
           <a class="nav-link active" href="/contact.html">Contact</a>
-          <a class="nav-link" href="/success-stories.html">Success Stories</a>
-          <a class="nav-link" href="/testimonials.html">Testimonials</a>
+          <a class="btn btn-secondary nav-cta" href="/check-my-profile/">Check My Profile</a>
         </nav>
         <div class="header-actions">
           <a class="header-phone" href="tel:+918826947257">+91 88269 47257</a>
-          <a class="btn btn-secondary" href="/contact.html">Free Consultation</a>
+          <a class="btn btn-secondary" href="/check-my-profile/">Check My Profile</a>
         </div>
         <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="main-nav">
           <span></span>
@@ -89,13 +125,14 @@
                 <small class="error" data-error-for="message"></small>
               </div>
               <button class="btn btn-secondary btn-lg full-width" type="submit">Send Enquiry</button>
+              <div class="form-loader" id="form-loader"><div class="spinner"></div></div>
               <div class="form-success" id="form-success" role="status" aria-live="polite"></div>
             </form>
           </div>
           <div>
             <h2>Get in Touch</h2>
             <p class="muted">Prefer to reach out directly? Here are all the ways you can contact us.</p>
-            <div class="contact-cards">
+            <div class="contact-cards" id="contact-info-cards">
               <div class="contact-card">
                 <h4>Delhi Office</h4>
                 <p>G-122, Adhyapak Nagar, Nangloi,<br />West Delhi, Delhi – 110041, India</p>
@@ -106,13 +143,13 @@
               </div>
               <div class="contact-card">
                 <h4>Phone / WhatsApp</h4>
-                <a href="tel:+918826947257">+91 88269 47257</a>
+                <a id="contact-phone-link" href="tel:+918826947257">+91 88269 47257</a>
               </div>
               <div class="contact-card">
                 <h4>Email</h4>
-                <a href="mailto:admissions@flydesire.com">admissions@flydesire.com</a>
+                <a id="contact-email-link" href="mailto:admissions@flydesire.com">admissions@flydesire.com</a>
               </div>
-              <div class="contact-card">
+              <div class="contact-card" id="contact-hours-card">
                 <h4>Office Hours</h4>
                 <p>Monday - Saturday: 10:00 AM - 7:00 PM<br />Sunday: By Appointment</p>
               </div>
@@ -122,7 +159,7 @@
                 <h3>Quick Response on WhatsApp</h3>
                 <p>Get instant answers to your questions</p>
               </div>
-              <a class="btn btn-whatsapp full-width" href="https://wa.me/918826947257?text=Hello!%20I'm%20interested%20in%20overseas%20education%20consultation." target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
+              <a class="btn btn-whatsapp full-width" id="contact-wa-btn" href="https://wa.me/918826947257?text=Hello!%20I'm%20interested%20in%20overseas%20education%20consultation." target="_blank" rel="noopener noreferrer">Chat on WhatsApp</a>
             </div>
           </div>
         </div>
@@ -131,7 +168,7 @@
       <section class="section section-muted">
         <div class="container">
           <div class="map-card">
-            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3499.6547095731!2d77.0582!3d28.6912!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjjCsDQxJzI4LjMiTiA3N8KwMDMnMjkuNSJF!5e0!3m2!1sen!2sin!4v1234567890" width="100%" height="400" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Fly Desire Office Location" style="border: 0px;"></iframe>
+            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3499.6547095731!2d77.0582!3d28.6912!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjjCsDQxJzI4LjMiTiA3N8KwMDMnMjkuNSJF!5e0!3m2!1sen!2sin!4v1234567890" width="100%" height="400" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Fly Desire Office Location" sandbox="allow-scripts allow-same-origin" style="border: 0px;"></iframe>
           </div>
         </div>
       </section>
@@ -153,23 +190,25 @@
         </div>
         <div>
           <h4>Quick Links</h4>
-          <a href="/index.html">Home</a>
+          <a href="/check-my-profile/">Check My Profile</a>
+          <a href="/compare-countries/">Compare Countries</a>
+          <a href="/budget-calculator/">Budget Calculator</a>
+          <a href="/courses/">Courses</a>
+          <a href="/how-it-works.html">How It Works</a>
           <a href="/about.html">About Us</a>
-          <a href="/services.html">Our Services</a>
           <a href="/contact.html">Contact Us</a>
           <a href="/success-stories.html">Success Stories</a>
-          <a href="/testimonials.html">Testimonials</a>
         </div>
-        <div>
+        <div id="footer-destinations">
           <h4>Study Destinations</h4>
           <p>Australia</p>
           <p>United Kingdom</p>
-          <p>United States</p>
           <p>Canada</p>
-          <p>New Zealand</p>
-          <p>Europe</p>
+          <p>United States</p>
+          <p>Germany</p>
+          <p>Ireland</p>
         </div>
-        <div>
+        <div id="footer-contact-info">
           <h4>Our Offices</h4>
           <p class="office"><strong>Delhi Office</strong><br />G-122, Adhyapak Nagar, Nangloi, West Delhi, Delhi – 110041</p>
           <p class="office"><strong>Lucknow Office</strong><br />C 4/50, Viraj Khand-4, Gomti Nagar, Lucknow, UP – 226010</p>
@@ -179,6 +218,11 @@
       </div>
       <div class="footer-bottom">
         <p>© 2026 Fly Desire Overseas. All rights reserved.</p>
+        <div class="footer-legal">
+          <a href="/privacy-policy.html">Privacy Policy</a>
+          <a href="/terms.html">Terms &amp; Conditions</a>
+          <a href="/disclaimer.html">Disclaimer</a>
+        </div>
         <p>GST: 07DVFPK0867L1Z6</p>
       </div>
     </footer>
@@ -197,25 +241,47 @@
       toggle.setAttribute('aria-expanded', String(!expanded));
       nav.classList.toggle('nav-open');
     });
+  </script>
+
+  <script type="module">
+    import { db, RECAPTCHA_SITE_KEY } from '/firebase-config.js';
+    import { captureSource } from '/lead-source.js';
+    import { collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.7.1/firebase-firestore.js';
 
     const form = document.getElementById('contact-form');
     const success = document.getElementById('form-success');
+    const submitBtn = form.querySelector('[type="submit"]');
+    const attribution = captureSource();
 
     const showError = (name, message) => {
       const target = document.querySelector(`[data-error-for="${name}"]`);
-      if (target) {
-        target.textContent = message;
-      }
+      if (target) target.textContent = message;
     };
 
     const clearErrors = () => {
       document.querySelectorAll('.error').forEach((el) => (el.textContent = ''));
     };
 
-    form.addEventListener('submit', (event) => {
+
+    // grecaptcha can exist before the library is ready, so always go through ready().
+    // A blocked or failed script yields an empty token, which the rules reject - say so
+    // rather than failing with a generic error.
+    function getRecaptchaToken() {
+      if (typeof grecaptcha === 'undefined' || !grecaptcha.ready) return Promise.resolve('');
+      return new Promise((resolve) => {
+        grecaptcha.ready(() => {
+          grecaptcha.execute(RECAPTCHA_SITE_KEY, { action: 'contact_form' })
+            .then(resolve)
+            .catch(() => resolve(''));
+        });
+      });
+    }
+
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
       clearErrors();
       success.textContent = '';
+      success.style.color = '';
 
       const data = new FormData(form);
       let hasErrors = false;
@@ -226,34 +292,45 @@
       const destination = data.get('destination').trim();
       const message = data.get('message').trim();
 
-      if (!name) {
-        showError('name', 'Please enter your full name.');
-        hasErrors = true;
-      }
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        showError('email', 'Please enter a valid email address.');
-        hasErrors = true;
-      }
-      if (!phone || phone.length < 8) {
-        showError('phone', 'Please enter a valid phone number.');
-        hasErrors = true;
-      }
-      if (!destination) {
-        showError('destination', 'Please select a destination.');
-        hasErrors = true;
-      }
-      if (!message) {
-        showError('message', 'Please tell us about your goals.');
-        hasErrors = true;
-      }
+      if (!name) { showError('name', 'Please enter your full name.'); hasErrors = true; }
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('email', 'Please enter a valid email address.'); hasErrors = true; }
+      if (!phone || phone.length < 8) { showError('phone', 'Please enter a valid phone number.'); hasErrors = true; }
+      if (!destination) { showError('destination', 'Please select a destination.'); hasErrors = true; }
+      if (!message) { showError('message', 'Please tell us about your goals.'); hasErrors = true; }
 
-      if (hasErrors) {
-        return;
-      }
+      if (hasErrors) return;
 
-      form.reset();
-      success.textContent = 'Thanks! Your request has been received. Our team will contact you within 24 hours.';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending…';
+      document.getElementById('form-loader').classList.add('visible');
+
+      try {
+        const recaptcha_token = await getRecaptchaToken();
+
+        await addDoc(collection(db, 'leads'), {
+          name,
+          email,
+          phone,
+          destination,
+          message,
+          ...attribution,
+          ...(recaptcha_token ? { recaptcha_token } : {}),
+          submitted_at: serverTimestamp(),
+          read: false
+        });
+        form.reset();
+        success.textContent = 'Thanks! Your request has been received. Our team will contact you within 24 hours.';
+        window.dispatchEvent(new CustomEvent('fd:contact_submit', { detail: { destination } }));
+      } catch (err) {
+        success.textContent = 'Something went wrong. Please try again or reach us on WhatsApp.';
+        success.style.color = '#dc2626';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Enquiry';
+        document.getElementById('form-loader').classList.remove('visible');
+      }
     });
   </script>
+  <script type="module" src="/shared.js"></script>
 </body>
 </html>

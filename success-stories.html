@@ -5,9 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Success Stories | Fly Desire Overseas</title>
   <meta name="description" content="Explore our student success stories and visa approvals with Fly Desire Overseas." />
+  <link rel="canonical" href="https://flydesire.com/success-stories.html" />
   <link rel="icon" type="image/svg+xml" href="/assets/fly-desire-logo-v3.svg" />
   <link rel="shortcut icon" href="/assets/fly-desire-logo-v3.svg" />
   <link rel="apple-touch-icon" href="/assets/fly-desire-logo-v3.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Sora:wght@300;400;500;600;700&display=swap" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -19,15 +24,45 @@
         </a>
         <nav class="nav" id="main-nav">
           <a class="nav-link" href="/index.html">Home</a>
+          <div class="nav-item" id="countries-nav-item">
+            <button class="nav-link nav-dropdown-btn" id="countries-btn" aria-haspopup="true" aria-expanded="false">Study Destinations ▾</button>
+            <div class="nav-dropdown" id="countries-dropdown" role="menu">
+              <a class="nav-dropdown-link" href="/study-in-australia/">Australia</a>
+              <a class="nav-dropdown-link" href="/study-in-uk/">United Kingdom</a>
+              <a class="nav-dropdown-link" href="/study-in-canada/">Canada</a>
+              <a class="nav-dropdown-link" href="/study-in-usa/">United States</a>
+              <a class="nav-dropdown-link" href="/study-in-germany/">Germany</a>
+              <a class="nav-dropdown-link" href="/study-in-ireland/">Ireland</a>
+              <a class="nav-dropdown-link" href="/study-in-italy/">Italy</a>
+              <a class="nav-dropdown-link" href="/study-in-new-zealand/">New Zealand</a>
+            </div>
+          </div>
+          <a class="nav-link" href="/courses/">Courses</a>
+          <div class="nav-item" id="tools-nav-item">
+            <button class="nav-link nav-dropdown-btn" id="tools-btn" aria-haspopup="true" aria-expanded="false">Find Your Option ▾</button>
+            <div class="nav-dropdown" id="tools-dropdown" role="menu">
+              <a class="nav-dropdown-link" href="/check-my-profile/">Check My Profile</a>
+              <a class="nav-dropdown-link" href="/compare-countries/">Compare Countries</a>
+              <a class="nav-dropdown-link" href="/budget-calculator/">Budget Calculator</a>
+              <a class="nav-dropdown-link" href="/study-abroad-guides/">Study Abroad Guides</a>
+            </div>
+          </div>
+          <a class="nav-link" href="/how-it-works.html">How It Works</a>
+          <div class="nav-item" id="stories-nav-item">
+            <button class="nav-link nav-dropdown-btn active" id="stories-btn" aria-haspopup="true" aria-expanded="false">Stories ▾</button>
+            <div class="nav-dropdown" id="stories-dropdown" role="menu">
+              <a class="nav-dropdown-link" href="/success-stories.html">Success Stories</a>
+              <a class="nav-dropdown-link" href="/testimonials.html">Testimonials</a>
+              <a class="nav-dropdown-link" href="/updates.html">Study Abroad Updates</a>
+            </div>
+          </div>
           <a class="nav-link" href="/about.html">About Us</a>
-          <a class="nav-link" href="/services.html">Services</a>
           <a class="nav-link" href="/contact.html">Contact</a>
-          <a class="nav-link active" href="/success-stories.html">Success Stories</a>
-          <a class="nav-link" href="/testimonials.html">Testimonials</a>
+          <a class="btn btn-secondary nav-cta" href="/check-my-profile/">Check My Profile</a>
         </nav>
         <div class="header-actions">
           <a class="header-phone" href="tel:+918826947257">+91 88269 47257</a>
-          <a class="btn btn-secondary" href="/contact.html">Free Consultation</a>
+          <a class="btn btn-secondary" href="/check-my-profile/">Check My Profile</a>
         </div>
         <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="main-nav">
           <span></span>
@@ -71,23 +106,25 @@
         </div>
         <div>
           <h4>Quick Links</h4>
-          <a href="/index.html">Home</a>
+          <a href="/check-my-profile/">Check My Profile</a>
+          <a href="/compare-countries/">Compare Countries</a>
+          <a href="/budget-calculator/">Budget Calculator</a>
+          <a href="/courses/">Courses</a>
+          <a href="/how-it-works.html">How It Works</a>
           <a href="/about.html">About Us</a>
-          <a href="/services.html">Our Services</a>
           <a href="/contact.html">Contact Us</a>
           <a href="/success-stories.html">Success Stories</a>
-          <a href="/testimonials.html">Testimonials</a>
         </div>
-        <div>
+        <div id="footer-destinations">
           <h4>Study Destinations</h4>
           <p>Australia</p>
           <p>United Kingdom</p>
-          <p>United States</p>
           <p>Canada</p>
-          <p>New Zealand</p>
-          <p>Europe</p>
+          <p>United States</p>
+          <p>Germany</p>
+          <p>Ireland</p>
         </div>
-        <div>
+        <div id="footer-contact-info">
           <h4>Our Offices</h4>
           <p class="office"><strong>Delhi Office</strong><br />G-122, Adhyapak Nagar, Nangloi, West Delhi, Delhi – 110041</p>
           <p class="office"><strong>Lucknow Office</strong><br />C 4/50, Viraj Khand-4, Gomti Nagar, Lucknow, UP – 226010</p>
@@ -97,6 +134,11 @@
       </div>
       <div class="footer-bottom">
         <p>© 2026 Fly Desire Overseas. All rights reserved.</p>
+        <div class="footer-legal">
+          <a href="/privacy-policy.html">Privacy Policy</a>
+          <a href="/terms.html">Terms &amp; Conditions</a>
+          <a href="/disclaimer.html">Disclaimer</a>
+        </div>
         <p>GST: 07DVFPK0867L1Z6</p>
       </div>
     </footer>
@@ -115,14 +157,36 @@
       toggle.setAttribute('aria-expanded', String(!expanded));
       nav.classList.toggle('nav-open');
     });
+  </script>
+
+  <script type="module">
+    import { db } from '/firebase-config.js';
+    import { collection, getDocs } from 'https://www.gstatic.com/firebasejs/11.7.1/firebase-firestore.js';
+
+    const today = new Date().toISOString().split('T')[0];
+
+    function isVisible(item) {
+      if (!item.enabled) return false;
+      if (item.start_date && today < item.start_date) return false;
+      if (item.end_date && today > item.end_date) return false;
+      return true;
+    }
+
+    // Sort on the client: an `orderBy('order')` query silently drops documents that
+    // lack the field, which would hide content added outside the admin panel.
+    async function getOrdered(name) {
+      const snap = await getDocs(collection(db, name));
+      return snap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER));
+    }
 
     async function loadGallery() {
       const container = document.getElementById('success-gallery');
       try {
-        const response = await fetch('./success-stories/manifest.json', { cache: 'no-store' });
-        const items = await response.json();
-        if (!Array.isArray(items) || items.length === 0) {
-          container.innerHTML = '<p class="muted">No success stories yet. Add images to the folder and update manifest.json.</p>';
+        const items = (await getOrdered('success_stories')).filter(isVisible);
+        if (items.length === 0) {
+          container.innerHTML = '<p class="muted">No success stories to show right now.</p>';
           return;
         }
         container.innerHTML = '';
@@ -130,8 +194,9 @@
           const card = document.createElement('div');
           card.className = 'gallery-card';
           const img = document.createElement('img');
-          img.src = `./success-stories/${item.src}`;
-          img.alt = item.alt || 'Success story';
+          img.src = item.image_url;
+          img.alt = item.alt || item.title || 'Success story';
+          img.loading = 'lazy';
           card.appendChild(img);
           container.appendChild(card);
         });
@@ -142,5 +207,6 @@
 
     loadGallery();
   </script>
+  <script type="module" src="/shared.js"></script>
 </body>
 </html>
